@@ -35,6 +35,7 @@ export const groups: Group[] = [
     why: 'An evaluation that fails open is worse than none, because it is trusted.',
     entries: [
       { slug: 'how-goldenwatch-refuses-a-release', proves: 'Six quiet ways a golden-set check goes wrong, each refused.' },
+      { slug: 'the-weekly-report-that-printed-a-regression-for-three-weeks', proves: 'A 24-point regression a weekly report printed, and the gate that catches it on the first run.' },
       { slug: 'a-test-that-refuses-to-ship-an-llm-stage', proves: 'An LLM stage with no measured verdict cannot pass the test suite.' },
       { slug: 'caching-made-my-rewrite-pipeline-cost-more', proves: 'Measuring before trusting the obvious optimization.' },
       { slug: 'a-red-team-that-has-to-quote-its-sources', proves: 'One unsourced quote fails the whole red-team run.' },
