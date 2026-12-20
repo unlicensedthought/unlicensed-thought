@@ -7,7 +7,7 @@ tags: [go, ci, testing, migration]
 
 A port isn't done when the tests go green. It's done when "same behaviour" is a check that can fail. Gates are easy to port and hard to trust, because you rewrite the script, everything passes, and a month later you find the new one accepts something the old one refused. That's a bad month.
 
-It's a small tool and the method's the useful part. The code is at [github.com/unlicensedthought/decisions-dag-check](https://github.com/unlicensedthought/decisions-dag-check).
+It's a small tool and the method's the useful part. The code is at [github.com/unlicensedthought/examples/tree/hee-haw/decisions-dag-check](https://github.com/unlicensedthought/examples/tree/hee-haw/decisions-dag-check).
 
 ## The problem
 

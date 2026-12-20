@@ -82,4 +82,4 @@ Today it reports "still unfixed". It prints the withdrawal timestamp now too, be
 
 One refused construct, seven added lines, everything else byte for byte. The receipt: `scripts/verify.sh` passes all four gates.
 
-Code: https://github.com/unlicensedthought/picomatch-extglob-guard. The picomatch files stay under their original MIT license; the new parts are Apache-2.0.
+Code: https://github.com/unlicensedthought/examples/tree/hee-haw/picomatch-extglob-guard. The picomatch files stay under their original MIT license; the new parts are Apache-2.0.

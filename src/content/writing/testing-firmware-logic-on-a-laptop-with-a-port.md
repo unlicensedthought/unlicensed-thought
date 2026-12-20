@@ -7,7 +7,7 @@ tags: [firmware, testing, embedded, esp32]
 
 In my experience a lot of firmware bugs are logic bugs, not hardware ones. So put the logic behind a port, test it on your laptop, and keep the board for the parts only the board can break.
 
-I'll show what that looks like in a hobby project of mine, and I'll be straight about where it stops. The code is at [github.com/unlicensedthought/embedded-port-testing-example](https://github.com/unlicensedthought/embedded-port-testing-example). It's a trimmed copy, built to read, not a mature test suite.
+I'll show what that looks like in a hobby project of mine, and I'll be straight about where it stops. The code is at [github.com/unlicensedthought/examples/tree/hee-haw/embedded-port-testing-example](https://github.com/unlicensedthought/examples/tree/hee-haw/embedded-port-testing-example). It's a trimmed copy, built to read, not a mature test suite.
 
 ## The project
 

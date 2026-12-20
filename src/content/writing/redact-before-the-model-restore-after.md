@@ -7,7 +7,7 @@ tags: [privacy, llm-evaluation, ai-infrastructure, rust]
 
 A privacy layer that says it works is a claim. One that fails the build when a planted phone number turns up in an outbound string is a test. That's the whole post. I put a reversible PII boundary around every model call in a chat app of mine, and I measure it by planting identifiers in the input and searching everything that leaves.
 
-It isn't anonymisation, and it won't tell you how well a model answers when it only sees `[PERSON_1]`. It's a data boundary with a leak test attached. I pulled it out into a small Rust crate you can run: [llm-pii-boundary](https://github.com/unlicensedthought/llm-pii-boundary).
+It isn't anonymisation, and it won't tell you how well a model answers when it only sees `[PERSON_1]`. It's a data boundary with a leak test attached. I pulled it out into a small Rust crate you can run: [llm-pii-boundary](https://github.com/unlicensedthought/examples/tree/hee-haw/llm-pii-boundary).
 
 ## The problem
 

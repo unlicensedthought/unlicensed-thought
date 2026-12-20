@@ -7,7 +7,7 @@ tags: [ci-cd, git, merge-queue, releases]
 
 Trunk should only ever move to a commit that was checked out and verified, and the move should be a fast-forward. That's the whole rule, and a merge queue can break it without anyone noticing. They rebase a change, run the checks, and merge "the change", but what got tested and what lands can differ. Trunk moved while the checks ran. Or the rebase got redone. Or the checks ran on a different tree than the one that got merged. Pick one, and every now and then trunk ends up on a commit nobody verified.
 
-I run a land queue on a personal CI host that serves a handful of my own repos. It replaced an earlier, more complicated landing service, and I cut it down to a standalone tool, [verified-merge-queue](https://github.com/unlicensedthought/verified-merge-queue). This post is about that cut. It isn't a benchmark and it isn't a product pitch. You get one narrow rule, how the code holds to it, and what it doesn't cover.
+I run a land queue on a personal CI host that serves a handful of my own repos. It replaced an earlier, more complicated landing service, and I cut it down to a standalone tool, [verified-merge-queue](https://github.com/unlicensedthought/examples/tree/hee-haw/verified-merge-queue). This post is about that cut. It isn't a benchmark and it isn't a product pitch. You get one narrow rule, how the code holds to it, and what it doesn't cover.
 
 ## What it does
 

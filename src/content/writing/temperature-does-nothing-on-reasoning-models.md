@@ -9,7 +9,7 @@ On a reasoning model, the temperature slider in your chat app can be dead, and n
 
 I hit this in a chat app I built. It talks to one built-in model and to any OpenAI-compatible endpoint a user adds, and I wanted to know if "thinking turns temperature off" holds for every model. It doesn't. So I wrote down what each provider says and made the request builder obey it.
 
-This post is the matrix, not a measurement of model behaviour. The matrix and its decision function are now a small public library: [sampling-params-matrix](https://github.com/unlicensedthought/sampling-params-matrix).
+This post is the matrix, not a measurement of model behaviour. The matrix and its decision function are now a small public library: [sampling-params-matrix](https://github.com/unlicensedthought/examples/tree/hee-haw/sampling-params-matrix).
 
 ## The problem in plain terms
 

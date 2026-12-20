@@ -9,7 +9,7 @@ open:
 
 Let a job in because the machine looks quiet right now and you've reserved nothing for what that job does next. That's how four of my agent jobs got in, and the box they landed on went from a load of 6.2 to 44.
 
-This post is the fix. Every job reserves its peak footprint before it starts, under one lock. What doesn't fit waits. The code is public at https://github.com/unlicensedthought/agent-fleet-scheduler. It's just the admission core, not everything I run, and I'll say what's missing at the end.
+This post is the fix. Every job reserves its peak footprint before it starts, under one lock. What doesn't fit waits. The code is public at https://github.com/unlicensedthought/examples/tree/hee-haw/agent-fleet-scheduler. It's just the admission core, not everything I run, and I'll say what's missing at the end.
 
 ## What happened
 

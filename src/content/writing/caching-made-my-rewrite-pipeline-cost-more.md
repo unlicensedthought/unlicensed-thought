@@ -9,7 +9,7 @@ open:
 
 Caching made my rewrite pipeline more expensive, and a model that cost a third as much lost about a tenth of a point out of five. That was the headline from my v2 run. Half of it survived a second look, and the other half had a fallback backend hiding in it.
 
-So don't read this as a model leaderboard. It's one pipeline, one build, 90 text segments, and a harness you can run on your own data: [llm-rewrite-cost-quality](https://github.com/unlicensedthought/llm-rewrite-cost-quality).
+So don't read this as a model leaderboard. It's one pipeline, one build, 90 text segments, and a harness you can run on your own data: [llm-rewrite-cost-quality](https://github.com/unlicensedthought/examples/tree/hee-haw/llm-rewrite-cost-quality).
 
 ## The problem
 

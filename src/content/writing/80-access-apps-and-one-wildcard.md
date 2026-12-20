@@ -7,7 +7,7 @@ tags: [security, cloudflare, infrastructure, authorization]
 
 Doing it by hand in the dashboard got me about 80 Cloudflare Access apps that shared one `email_domain` wildcard, plus some stray emails. Then I wrote a Worker so I'd never build another one by hand, and the most useful thing in it turned out to be what it refuses to write.
 
-That's the whole story. The rest is how it works, what I got wrong on the way, and what it still doesn't cover. The code is at [github.com/unlicensedthought/cf-access-provisioner](https://github.com/unlicensedthought/cf-access-provisioner), cleaned of everything specific to my setup.
+That's the whole story. The rest is how it works, what I got wrong on the way, and what it still doesn't cover. The code is at [github.com/unlicensedthought/examples/tree/hee-haw/cf-access-provisioner](https://github.com/unlicensedthought/examples/tree/hee-haw/cf-access-provisioner), cleaned of everything specific to my setup.
 
 ## The problem
 

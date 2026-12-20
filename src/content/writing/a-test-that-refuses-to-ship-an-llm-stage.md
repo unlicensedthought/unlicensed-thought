@@ -11,7 +11,7 @@ Eval scripts can fail open: when they can't do the job, they report anyway. And 
 
 I hit this in a personal chat app with a chain of post-stages. Each stage is one extra model call that rewrites the answer before the reader sees it. One strips flattery. One hides personal details from outside services. They cost tokens and latency, and any of them can damage an answer. I wanted a rule I couldn't forget.
 
-So the measurement became part of the build. If you can ship without it, you will. The public repo is [stage-eval-gate](https://github.com/unlicensedthought/stage-eval-gate).
+So the measurement became part of the build. If you can ship without it, you will. The public repo is [stage-eval-gate](https://github.com/unlicensedthought/examples/tree/hee-haw/stage-eval-gate).
 
 ## What I built
 

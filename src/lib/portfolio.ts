@@ -183,6 +183,19 @@ export const openSource = [
   { repo: 'embedded-port-testing-example', post: 'testing-firmware-logic-on-a-laptop-with-a-port', what: 'Put the logic of an embedded project behind a port and test it on your laptop.' }
 ] as const;
 
+// Repos that live as folders in the unlicensedthought/examples collection rather than as standalone repos.
+const inExamples = new Set([
+  'verified-merge-queue', 'stage-eval-gate', 'llm-rewrite-cost-quality', 'sampling-params-matrix', 'llm-call-deadline',
+  'llm-pii-boundary', 'agent-fleet-scheduler', 'cf-access-provisioner', 'picomatch-extglob-guard', 'decisions-dag-check',
+  'embedded-port-testing-example'
+]);
+
+export function repoHref(repo: string): string {
+  return inExamples.has(repo)
+    ? `https://github.com/unlicensedthought/examples/tree/hee-haw/${repo}`
+    : `https://github.com/unlicensedthought/${repo}`;
+}
+
 export const supporting = [
   {
     where: 'Chevron · SCADA and automation infrastructure (contract)',

@@ -1,6 +1,6 @@
 <script lang="ts">
   import Seo from '$lib/Seo.svelte';
-  import { headline, expertise, glance, capabilities, cases, openSource, supporting, bridge } from '$lib/portfolio';
+  import { headline, expertise, glance, capabilities, cases, openSource, supporting, bridge, repoHref } from '$lib/portfolio';
   import { posts } from '$lib/content';
   const titles = new Map(posts().map((p) => [p.slug, p.title]));
   for (const o of openSource) {
@@ -86,7 +86,7 @@
   <ul class="oss">
     {#each openSource as o}
       <li>
-        <a class="repo" href="https://github.com/unlicensedthought/{o.repo}">{o.repo}</a>
+        <a class="repo" href={repoHref(o.repo)}>{o.repo}</a>
         <p>{o.what}</p>
         <p class="meta"><a href="/writing/{o.post}/">{titles.get(o.post)}</a></p>
       </li>
