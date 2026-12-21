@@ -18,7 +18,8 @@ describe('start page', () => {
     expect(() => resolve([...all, extra], waiting)).toThrow(/missing published posts: a-new-post-nobody-placed/);
   });
   it('refuses a slug that is not a post', () => {
-    expect(() => resolve(all.filter((p) => p.slug !== groups[0].entries[0].slug), waiting)).toThrow(/unknown post/);
+    const live = groups.flatMap((g) => g.entries).find((e) => !waiting.has(e.slug))!.slug;
+    expect(() => resolve(all.filter((p) => p.slug !== live), waiting)).toThrow(/unknown post/);
   });
   it('lists a scheduled post only once its day comes', () => {
     const later = '2099-01-01';

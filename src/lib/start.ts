@@ -9,6 +9,7 @@ export const groups: Group[] = [
     short: 'Agents and gates',
     why: 'Agents write code faster than anyone can review it, so the checks around them have to be shown to fail on bad input, not just shown to exist.',
     entries: [
+      { slug: 'ten-months-as-a-one-person-ai-engineering-org', proves: 'Ten months of agent-built commits, the incidents each lesson cost, and why turning the volume down mattered more.' },
       { slug: 'six-guards-that-had-never-been-shown-to-fail', proves: 'Most of my own guards had never blocked anything, and one habit found that out.' },
       { slug: 'a-commit-gate-you-can-watch-fail', proves: 'Each gate is published with the bad input it blocks.' },
       { slug: 'a-merge-queue-that-only-ships-what-it-verified', proves: 'Trunk only moves to the exact commit the checks ran on.' },
