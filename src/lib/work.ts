@@ -6,7 +6,7 @@ export const projects = [
     what: 'Online, cost-aware model routing with a cascade tier gate and a per-provider circuit breaker.',
     failure: 'A provider degrades or costs climb, and every request keeps paying for it.',
     evaluated: 'A seeded 20,000-call replay against four synthetic arms compares it with always-frontier, cheapest, random and an oracle. A simulation, labeled as one; 20 tests cover the cascade and breaker.',
-    stack: 'TypeScript · Apache-2.0'
+    stack: 'TypeScript · PolyForm Noncommercial 1.0.0'
   },
   {
     name: 'goldenwatch',
@@ -14,7 +14,7 @@ export const projects = [
     what: 'Golden-set regression harness for LLM output, with a baseline gate.',
     failure: 'A prompt or model change quietly makes answers worse and ships anyway.',
     evaluated: 'Fails closed: a budget-cut run is incomplete, an edited golden set is incomparable, a crashed job sends a could-not-run notice, and detectionPower says when a set is too small to see the drop.',
-    stack: 'TypeScript · Apache-2.0'
+    stack: 'TypeScript · PolyForm Noncommercial 1.0.0'
   }
 ] as const;
 

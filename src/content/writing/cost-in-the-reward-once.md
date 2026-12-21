@@ -44,4 +44,4 @@ Put a $5-a-day cap on one provider and the same run crosses it at call 3,741, ho
 
 ## Using it
 
-The bandit's state is plain JSON, so persist it however you like and pass it back in. There are no runtime dependencies, and it runs on Node and on Cloudflare Workers. Twenty tests. Apache-2.0.
+The bandit's state is plain JSON, so persist it however you like and pass it back in. There are no runtime dependencies, and it runs on Node and on Cloudflare Workers. Twenty tests. PolyForm Noncommercial 1.0.0: free for noncommercial use, and a commercial licence is available on request.

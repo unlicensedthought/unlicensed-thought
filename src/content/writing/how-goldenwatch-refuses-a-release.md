@@ -69,4 +69,4 @@ Case 3 is what I built this for. That partial score of 83.6% would've read as a 
 - You supply the grading. There's no built-in LLM judge.
 - Cases run one at a time, in order. There's no storage, so you keep baselines wherever you like.
 
-There's nothing to install at runtime, it's written in TypeScript, and it runs on Node and on edge runtimes. Twelve tests. Apache-2.0.
+There's nothing to install at runtime, it's written in TypeScript, and it runs on Node and on edge runtimes. Twelve tests. PolyForm Noncommercial 1.0.0: free for noncommercial use, and a commercial licence is available on request.

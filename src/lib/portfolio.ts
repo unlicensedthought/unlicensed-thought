@@ -107,7 +107,7 @@ export const cases: CaseStudy[] = [
       'Power figures use a normal approximation; rough below about 30 cases or above about 97% agreement.'
     ],
     open: ['Grading is supplied by the caller; there is no built-in LLM judge yet.', 'Cases run one at a time, in order.'],
-    stack: 'TypeScript · Apache-2.0'
+    stack: 'TypeScript · PolyForm Noncommercial 1.0.0'
   },
   {
     id: 'armwright',
@@ -134,7 +134,7 @@ export const cases: CaseStudy[] = [
     open: [
       'With default settings it spends about half of always-frontier and gives up 2.5 points of success; the cost ceiling has to be set near real prices to pay off.'
     ],
-    stack: 'TypeScript · Node and Cloudflare Workers · Apache-2.0'
+    stack: 'TypeScript · Node and Cloudflare Workers · PolyForm Noncommercial 1.0.0'
   },
   {
     id: 'operations-data',
