@@ -83,3 +83,16 @@ func TestTokensCheckPassesOnTheSameSetAndFailsOnADifferentOne(t *testing.T) {
 		t.Errorf("missing upstream rc %d, want 2", rc)
 	}
 }
+
+func TestNoArgumentsBuildsAndScheduleDefaultsToToday(t *testing.T) {
+	repoRoot(t)
+	t.Setenv("RELEASE_DATE", "2026-12-23")
+	if rc := run([]string{"schedule"}); rc != 0 {
+		t.Errorf("schedule with no date rc %d", rc)
+	}
+	// With no arguments it builds ./build in the working directory; outside a git checkout that fails on HEAD.
+	t.Chdir(t.TempDir())
+	if rc := run(nil); rc != 1 {
+		t.Errorf("no-argument build outside a repo rc %d, want 1", rc)
+	}
+}
