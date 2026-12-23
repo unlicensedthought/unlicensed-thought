@@ -248,3 +248,20 @@ func TestAPostReleasedTodayIsNotHeld(t *testing.T) {
 		t.Errorf("not held the day before: %v", h)
 	}
 }
+
+func TestInlineKeepsBlocksThatAreNotOneParagraph(t *testing.T) {
+	got, _ := renderInline("# H\n\nb")
+	if got != "<h1>H</h1>\n<p>b</p>" {
+		t.Errorf("heading then paragraph: %q", got)
+	}
+}
+
+func TestUpdatesOnTheSameDayKeepTheirOrder(t *testing.T) {
+	files := map[string]string{
+		"/w/out.md": post("title: Out\nsummary: S\ndate: 2026-04-01\nupdates:\n  - date: 2026-12-08\n    text: First.\n  - date: 2026-12-08\n    text: Second."),
+	}
+	p := mustCollect(t, files, false, "2026-12-23")[0]
+	if p.Updates[0].HTML != "First." || p.Updates[1].HTML != "Second." {
+		t.Errorf("same-day updates reordered: %+v", p.Updates)
+	}
+}

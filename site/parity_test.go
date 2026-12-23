@@ -331,3 +331,15 @@ func TestCheckRefusesHeldPostsInFeedsAndAMissingBuild(t *testing.T) {
 		t.Error("check passed a build directory that does not exist")
 	}
 }
+
+func TestCheckDoesNotReportAMissingFeedAsHoldingAPost(t *testing.T) {
+	root, _ := filepath.Abs("..")
+	built := buildForTest(t, root)
+	files, _ := ReadPosts(root)
+	files["/src/content/writing/zz-held.md"] = post("title: Held\nsummary: S\ndate: 2026-12-01\npublish: 2099-01-01")
+	os.Remove(filepath.Join(built, "rss.xml"))
+	err := Check(built, files, goldenDate)
+	if err == nil || !strings.Contains(err.Error(), "missing rss.xml") || strings.Contains(err.Error(), "is in rss.xml") {
+		t.Errorf("got %v", err)
+	}
+}
