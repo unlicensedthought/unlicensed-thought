@@ -25,6 +25,7 @@ var Groups = []Group{
 		Why:   "Agents write code faster than anyone can review it, so the checks around them have to be shown to fail on bad input, not just shown to exist.",
 		Entries: []StartEntry{
 			{Slug: "ten-months-as-a-one-person-ai-engineering-org", Proves: "Ten months of agent-built commits, the incidents each lesson cost, and why turning the volume down mattered more."},
+			{Slug: "success-rate-100-percent", Proves: "Four incidents that reported green while failing, and the negative proofs that make a green result mean something."},
 			{Slug: "six-guards-that-had-never-been-shown-to-fail", Proves: "Most of my own guards had never blocked anything, and one habit found that out."},
 			{Slug: "a-commit-gate-you-can-watch-fail", Proves: "Each gate is published with the bad input it blocks."},
 			{Slug: "a-merge-queue-that-only-ships-what-it-verified", Proves: "Trunk only moves to the exact commit the checks ran on."},

@@ -95,8 +95,8 @@ func TestStartListsAScheduledPostOnlyOnItsDay(t *testing.T) {
 }
 
 func TestStartSkipsAHeldPostAndKeepsTheRestOfItsGroup(t *testing.T) {
-	all, _, _ := liveContent(t, goldenDate)
-	held := map[string]bool{Groups[0].Entries[0].Slug: true}
+	all, held, _ := liveContent(t, goldenDate)
+	held[Groups[0].Entries[0].Slug] = true
 	var rest []Post
 	for _, p := range all {
 		if !held[p.Slug] {
@@ -107,7 +107,13 @@ func TestStartSkipsAHeldPostAndKeepsTheRestOfItsGroup(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if count(gs) != len(rest) || len(gs[0].Entries) != len(Groups[0].Entries)-1 {
+	want := 0
+	for _, e := range Groups[0].Entries {
+		if !held[e.Slug] {
+			want++
+		}
+	}
+	if count(gs) != len(rest) || len(gs[0].Entries) != want || want >= len(Groups[0].Entries) {
 		t.Errorf("start lists %d of %d; first group %d", count(gs), len(rest), len(gs[0].Entries))
 	}
 }
