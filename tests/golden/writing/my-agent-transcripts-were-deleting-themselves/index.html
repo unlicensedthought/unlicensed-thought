@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#04080c" />
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+    <link rel="preload" href="../../fonts/karla-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="alternate" type="application/rss+xml" title="Unlicensed Thought" href="../../rss.xml" />
+    <meta http-equiv="content-security-policy" content="default-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; script-src 'self' 'sha256-gm1Ua6H+SzjHYLmXX5SQm3FyqHO3lEUqcqzSBQAS8gk='; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'none'">
+		<link href="../../_app/immutable/entry/start.CrxXOIow.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CA06b3N0.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BoexGTuq.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/-UyI9lYi.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DU0-CSMq.js" rel="modulepreload">
+		<link href="../../_app/immutable/entry/app.DJy6xJXP.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/Bzak7iHL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CxGIQEBY.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CCLWSJsL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BHKrGLme.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/0.fEMoWqC8.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BYdCyQno.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/D2SUzayu.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DkudlMhm.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/7.BsaBQH0D.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BRv-BOW5.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DPkJUn3h.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CpsGCmd0.js" rel="modulepreload">
+		<!--1mw5or0--><meta name="description" content="Claude Code removes local session transcripts 30 days after their last activity unless you change one setting. I found out while trying to write the history those transcripts held."/> <link rel="canonical" href="https://unlicensedthought.com/writing/my-agent-transcripts-were-deleting-themselves/"/> <meta property="og:title" content="My agent transcripts were deleting themselves after 30 days"/> <meta property="og:description" content="Claude Code removes local session transcripts 30 days after their last activity unless you change one setting. I found out while trying to write the history those transcripts held."/> <meta property="og:url" content="https://unlicensedthought.com/writing/my-agent-transcripts-were-deleting-themselves/"/> <meta property="og:type" content="article"/> <meta property="og:site_name" content="Unlicensed Thought"/> <meta property="og:image" content="https://unlicensedthought.com/og.png"/> <meta property="og:image:width" content="1200"/> <meta property="og:image:height" content="630"/> <meta name="twitter:card" content="summary_large_image"/><!----><title>My agent transcripts were deleting themselves after 30 days · Unlicensed Thought</title>
+		<link href="../../_app/immutable/assets/0.BkFSFndJ.css" rel="stylesheet">
+		<link href="../../_app/immutable/assets/7.CHqbCehO.css" rel="stylesheet">
+  </head>
+  <body data-sveltekit-preload-data="hover">
+    <div style="display: contents"><!--[--><!--[0--><!--[--><a class="skip" href="#main">Skip to content</a> <header class="top svelte-12qhfyh"><div class="wide bar svelte-12qhfyh"><a class="brand svelte-12qhfyh" href="/" aria-label="Unlicensed Thought, home"><img src="/logo.svg" width="40" height="40" alt="Unlicensed Thought logo" class="logo svelte-byj55g"/><!----> <span class="svelte-12qhfyh">Unlicensed <span class="thought svelte-12qhfyh">Thought</span></span></a> <nav aria-label="Primary" class="svelte-12qhfyh"><!--[--><a href="/start/" class="svelte-12qhfyh">Start here</a><a href="/writing/" aria-current="page" class="svelte-12qhfyh">Writing</a><a href="/portfolio/" class="svelte-12qhfyh">Portfolio</a><a href="/about/" class="svelte-12qhfyh">About</a><!--]--></nav></div></header> <main id="main" class="svelte-12qhfyh"><!--[--><!----> <article class="wrap"><p class="meta"><a href="/writing/">Writing</a></p> <h1>My agent transcripts were deleting themselves after 30 days</h1> <p class="meta"><time datetime="2026-11-22">2026-11-22</time><!--[-1--><!--]--> · 2 min read<!--[0-->· agents, claude-code, audit<!--]--></p> <div class="prose svelte-1k78aqt"><!----><p>I sat down to write a history of ten months of building with coding agents, and the first thing I learned was that most of the record was already gone.</p>
+<p>Claude Code keeps every session as a JSONL transcript under <code>~/.claude/projects/</code>. It also deletes them. The setting is <code>cleanupPeriodDays</code>, and its default is 30: a transcript that hasn&#39;t been touched in 30 days is removed the next time Claude Code starts. I had never changed it.</p>
+<h2>What was left</h2>
+<p>On my main machine the oldest transcript was from 2026-10-19. There were 3,628 files, 5.2 GB. On the second machine the oldest was from 2026-11-09. Every session before those dates was gone, and one more day of them was going every day I didn&#39;t act.</p>
+<p>Nothing warned me. Nothing failed. The tool did what its default says it does, and I&#39;d been treating the folder as an archive.</p>
+<h2>The fix is one line</h2>
+<p>In <code>~/.claude/settings.json</code>:</p>
+<pre><code class="language-json">{
+  &quot;cleanupPeriodDays&quot;: 3650
+}
+</code></pre>
+<p>I set it on all three machines I run agents on, and kept a copy of each file before the edit so the change can be undone by putting the copy back. Ten years isn&#39;t forever, but it turns a silent monthly loss into a decision I&#39;ll have to make on purpose.</p>
+<h2>Check what you&#39;ve already lost</h2>
+<p>Find your oldest surviving transcript:</p>
+<pre><code class="language-sh"># macOS
+find ~/.claude/projects -name &#39;*.jsonl&#39; -exec stat -f &#39;%Sm %N&#39; -t %F {} + | sort | head -1
+# Linux
+find ~/.claude/projects -name &#39;*.jsonl&#39; -printf &#39;%TF %p\n&#39; | sort | head -1
+</code></pre>
+<p>If its date is about 30 days ago, cleanup has been running, and everything older is gone. It can&#39;t be recovered from the tool. What I could rebuild came from elsewhere: git history, the task tracker, and reports the agents had written to files.</p>
+<h2>Why this matters more for agents than for chat</h2>
+<p>A chat log is a conversation. An agent&#39;s transcript is closer to an audit log: what it was asked, which files it read, which commands it ran, what it claimed when it finished. When an agent&#39;s report and the repository disagree, the transcript is how you find out which one is wrong. Git keeps the outcome. The transcript keeps the reasoning and the steps that never became a commit.</p>
+<p>So treat that folder the way you&#39;d treat any audit log. Give it a retention period you chose, back it up if it matters, and know that it holds whatever was pasted into a session. Keeping it longer means keeping that longer too.</p>
+<h2>What this doesn&#39;t do</h2>
+<ul>
+<li><strong>It doesn&#39;t bring anything back.</strong> The setting only stops future deletion.</li>
+<li><strong>It isn&#39;t a backup.</strong> The transcripts still live on one disk per machine. Copying them somewhere durable is a separate job, and I haven&#39;t automated it yet.</li>
+<li><strong>It&#39;s one tool&#39;s default.</strong> Other agent tools have their own retention rules. I haven&#39;t checked them.</li>
+</ul>
+<!----></div> <!--[-1--><!--]--> <!--[0--><section class="open svelte-1k78aqt" aria-labelledby="open"><h2 id="open" class="svelte-1k78aqt">Still open</h2> <p class="meta">What I said this doesn't do yet and mean to fix or measure. Each one moves to Updates when it's done.</p> <ul class="svelte-1k78aqt"><!--[--><li class="svelte-1k78aqt">Copy the transcripts somewhere durable on a schedule, so one disk isn't the only copy.</li><!--]--></ul></section><!--]--></article><!--]--><!----></main> <footer class="foot svelte-12qhfyh"><div class="wide row svelte-12qhfyh"><span class="meta">© 2026 Adam Scheurer</span> <span class="links svelte-12qhfyh"><a href="https://github.com/unlicensedthought" rel="me">GitHub</a> <a href="https://www.linkedin.com/in/adamscheurer/" rel="me">LinkedIn</a> <a href="/rss.xml">RSS</a></span></div></footer> <button type="button" class="to-top svelte-1w1s78c" aria-label="Back to top" title="Back to top" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><!----><!--]--><!--]--> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_1j9tjzz = {
+						base: new URL("../..", location).pathname.slice(0, -1)
+					};
+
+					const element = document.currentScript.parentElement;
+
+					Promise.all([
+						import("../../_app/immutable/entry/start.CrxXOIow.js"),
+						import("../../_app/immutable/entry/app.DJy6xJXP.js")
+					]).then(([kit, app]) => {
+						kit.start(app, element, {
+							node_ids: [0, 7],
+							data: [null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+  </body>
+</html>

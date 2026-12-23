@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#04080c" />
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+    <link rel="preload" href="../../fonts/karla-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="alternate" type="application/rss+xml" title="Unlicensed Thought" href="../../rss.xml" />
+    <meta http-equiv="content-security-policy" content="default-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; script-src 'self' 'sha256-gm1Ua6H+SzjHYLmXX5SQm3FyqHO3lEUqcqzSBQAS8gk='; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'none'">
+		<link href="../../_app/immutable/entry/start.CrxXOIow.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CA06b3N0.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BoexGTuq.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/-UyI9lYi.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DU0-CSMq.js" rel="modulepreload">
+		<link href="../../_app/immutable/entry/app.DJy6xJXP.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/Bzak7iHL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CxGIQEBY.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CCLWSJsL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BHKrGLme.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/0.fEMoWqC8.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BYdCyQno.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/D2SUzayu.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DkudlMhm.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/7.BsaBQH0D.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BRv-BOW5.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DPkJUn3h.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CpsGCmd0.js" rel="modulepreload">
+		<!--1mw5or0--><meta name="description" content="An alert sender with no credentials, an auth check that returned true, and a secret rotator that returned constants, all found in one audit."/> <link rel="canonical" href="https://unlicensedthought.com/writing/three-p0s-that-looked-wired/"/> <meta property="og:title" content="Three P0s that looked wired"/> <meta property="og:description" content="An alert sender with no credentials, an auth check that returned true, and a secret rotator that returned constants, all found in one audit."/> <meta property="og:url" content="https://unlicensedthought.com/writing/three-p0s-that-looked-wired/"/> <meta property="og:type" content="article"/> <meta property="og:site_name" content="Unlicensed Thought"/> <meta property="og:image" content="https://unlicensedthought.com/og.png"/> <meta property="og:image:width" content="1200"/> <meta property="og:image:height" content="630"/> <meta name="twitter:card" content="summary_large_image"/><!----><title>Three P0s that looked wired · Unlicensed Thought</title>
+		<link href="../../_app/immutable/assets/0.BkFSFndJ.css" rel="stylesheet">
+		<link href="../../_app/immutable/assets/7.CHqbCehO.css" rel="stylesheet">
+  </head>
+  <body data-sveltekit-preload-data="hover">
+    <div style="display: contents"><!--[--><!--[0--><!--[--><a class="skip" href="#main">Skip to content</a> <header class="top svelte-12qhfyh"><div class="wide bar svelte-12qhfyh"><a class="brand svelte-12qhfyh" href="/" aria-label="Unlicensed Thought, home"><img src="/logo.svg" width="40" height="40" alt="Unlicensed Thought logo" class="logo svelte-byj55g"/><!----> <span class="svelte-12qhfyh">Unlicensed <span class="thought svelte-12qhfyh">Thought</span></span></a> <nav aria-label="Primary" class="svelte-12qhfyh"><!--[--><a href="/start/" class="svelte-12qhfyh">Start here</a><a href="/writing/" aria-current="page" class="svelte-12qhfyh">Writing</a><a href="/portfolio/" class="svelte-12qhfyh">Portfolio</a><a href="/about/" class="svelte-12qhfyh">About</a><!--]--></nav></div></header> <main id="main" class="svelte-12qhfyh"><!--[--><!----> <article class="wrap"><p class="meta"><a href="/writing/">Writing</a></p> <h1>Three P0s that looked wired</h1> <p class="meta"><time datetime="2026-04-05">2026-04-05</time><!--[-1--><!--]--> · 6 min read<!--[0-->· security, secrets, code-review, auth<!--]--></p> <div class="prose svelte-1k78aqt"><!----><p>The scariest bugs in my own code weren&#39;t broken. They were finished. They had the right names, the right call sites, and the right types, and every one of them did nothing.</p>
+<p>One audit of a personal Workers app turned up three of them in a single pass. An alert sender that never sent a credential. A WebSocket handshake whose token check returned <code>true</code> for any string. And a secret rotator whose &quot;read the current key&quot; and &quot;save the new key&quot; functions returned constants and never touched the store. Here&#39;s how each one looked fine, how it got caught, and what I changed in how I review. There&#39;s no clever exploit in this post. I&#39;ve got no evidence that anyone attacked anything. I found these myself, which is the only reason I get to write about them in a calm voice.</p>
+<h2>Bug one: the alert that went nowhere</h2>
+<p>I had a Worker that watches for drift and forwards alerts to another of my Workers, which ingests them into an attention queue, over a service binding. The forwarder built a request, set a content type, posted it, and moved on. It never set an <code>Authorization</code> header. Not once.</p>
+<p>The receiving Worker wanted one. Every alert came back 401 and was silently dropped, so nothing crashed and nothing arrived. The alerting path for drift was dead, and the only thing that would have told me was the alert I wasn&#39;t getting.</p>
+<p>The fix was one header on every call to the receiving Worker. But the lesson in my notes is bigger than a header: a missing error at the call site isn&#39;t evidence of success. You have to read the status of the response, and you have to log it when it isn&#39;t a 2xx.</p>
+<p>The forwarder does that now. On a non-OK response it logs a structured warning with the alert id, the status code, and the first 200 characters of the body, then returns false so the alert isn&#39;t marked delivered. A thrown error gets its own log event too. That code&#39;s live on trunk today.</p>
+<h2>Bug two: the handshake that accepted everything</h2>
+<p>The second one is the one I&#39;d least like to have written. A WebSocket handshake handler in one of my Workers took an auth token and passed it to a validator. The validator returned <code>true</code>. Always. The comment above it said, more or less, that a real version would check a JWT. Sure it would.</p>
+<p>And it gets worse, which I only saw in the diff history. The caller didn&#39;t even use the answer. It stored the result in a variable with a leading <code>_</code> in the name, which is the convention for &quot;I know this is unused,&quot; and went on. So there were two stubs stacked on each other. The validator couldn&#39;t say no, and the caller wasn&#39;t listening if it could.</p>
+<p>Any string passed as a bearer token authenticated. I saw a function called <code>validateAuthToken</code> and my brain filed it under &quot;done.&quot; That&#39;s what a good name is for. It&#39;s also what makes a good name dangerous.</p>
+<p>The fix did three things:</p>
+<ol>
+<li>The validator compares the token to the configured shared key with a constant-time comparison.</li>
+<li>It returns false if no key is configured at all, instead of failing open.</li>
+<li>The caller rejects the handshake with an UNAUTHORIZED error when the check fails, and records a rejection event.</li>
+</ol>
+<p>The comparison lives in a shared helper. It returns false on an empty input, still does a dummy compare so an empty token can&#39;t be told apart from a wrong one by timing, and compares a mismatched-length input against itself so the length doesn&#39;t leak either. I didn&#39;t write anything clever. I just moved to the helper I should&#39;ve been using from the start.</p>
+<h2>Bug three: the rotator that returned constants</h2>
+<p>The third was a secret rotator. Two functions did the real work: read a provider&#39;s current secrets, and save the new ones. Both returned hard-coded values, so neither did the work. The read returned a made-up key and endpoint. The save logged a line saying the secrets were updated and wrote nothing.</p>
+<p>A separate client in the same area had the same disease. It was supposed to fetch an API token from a vault. It returned a string built from a fake prefix and a timestamp, so every call produced a fresh, unique, plausible-looking value that was valid nowhere.</p>
+<p>Here&#39;s the part that stings. Each stub carried a comment that said KNOWN DEFICIENCY, not yet implemented. I&#39;d labeled them honestly. And the label did nothing. A comment doesn&#39;t fail a build, it doesn&#39;t fail a test, and it doesn&#39;t show up in the log line that says the rotation succeeded. That log line was the lie, and the same function wrote it.</p>
+<p>The fix wired both functions to the KV store. The read gets the key, parses the stored envelope, and wraps a bare string in a minimal envelope if that&#39;s what&#39;s stored. The save writes an envelope with a class, a health status and a timestamp, and logs a structured event naming the provider and the key. The token client reads the real key from the store and throws if it&#39;s absent. It doesn&#39;t invent one.</p>
+<h2>What the fix commit looked like</h2>
+<p>The fixes landed together on 2026-04-05, in one commit. It touched four files: the handshake, the rotator, the token client and the alert forwarder. I checked, and not one of the changed files was a test file.</p>
+<p>I&#39;m telling you that flat because it&#39;s the real shape of the work. I found these P0s by reading code, fixed them by editing code, and didn&#39;t add the test that would&#39;ve caught any of them. The prevention rules I wrote afterward were about how I review, and a review habit isn&#39;t a test suite. I count that as unfinished.</p>
+<h2>What happened next</h2>
+<p>Two days later, on 2026-04-07, a cleanup pass deleted the handshake module, the rotator and the token client. Those commits are titled as orphan purges, which I take to mean an unused-code scan found nothing referencing them.</p>
+<p>So I can&#39;t hand you a neat ending where the fixed code runs in production. Two of the three are gone, and the only surviving fix is the alert forwarder. I can tell you the stubs aren&#39;t on trunk, and that the one live fix is there and logs its failures. Were the deleted modules ever imported before the purge? I can&#39;t tell from the files. If they weren&#39;t, then for a while I was fixing code that didn&#39;t run. That&#39;s a fourth way for something to look wired.</p>
+<h2>The rules I kept</h2>
+<p>Three of them, in the order I&#39;d want to hear them.</p>
+<p><strong>Read the implementation of every function that returns a boolean about trust.</strong> Not the name, not the signature, not the test that mocks it. In a security audit, search for an unconditional <code>return true</code> in anything named auth, validate or handshake. It takes a minute. I did it after the fact, which is the expensive way.</p>
+<p><strong>Check the status of every outbound call, and log it when it&#39;s bad.</strong> Silence from the callee isn&#39;t success. My alert path was silent in both directions.</p>
+<p><strong>After any secrets operation, read the key back.</strong> Not &quot;the function returned,&quot; not &quot;the log says rotated.&quot; Go to the store, fetch the value through the supported read path, and see that it&#39;s the one you meant to write. A write you haven&#39;t read back is a rumor.</p>
+<h2>What it doesn&#39;t do</h2>
+<p>None of this is a guarantee, and here&#39;s where it stops:</p>
+<ul>
+<li>The prevention rules are habits. I haven&#39;t turned them into a gate that fails a build when a trust function returns a constant. That&#39;s the obvious next move. I haven&#39;t made it.</li>
+<li>No test came with the fixes. I&#39;m relying on reading the code, which is the exact thing that failed me the first time. Great plan, same reviewer.</li>
+<li>I can&#39;t show you the fixed handshake or rotator running, because both modules were deleted before I wrote this. I can show you the fix commit and the later deletions.</li>
+<li>This was one audit of one app of mine. Three bugs of this kind in one pass says something about how I was working then. It says nothing about anyone else&#39;s code.</li>
+</ul>
+<p>If you&#39;ve got a function called <code>validate</code> that you haven&#39;t opened in a month, open it. I&#39;d bet it&#39;s fine. I&#39;d have bet that too.</p>
+<!----></div> <!--[-1--><!--]--> <!--[-1--><!--]--></article><!--]--><!----></main> <footer class="foot svelte-12qhfyh"><div class="wide row svelte-12qhfyh"><span class="meta">© 2026 Adam Scheurer</span> <span class="links svelte-12qhfyh"><a href="https://github.com/unlicensedthought" rel="me">GitHub</a> <a href="https://www.linkedin.com/in/adamscheurer/" rel="me">LinkedIn</a> <a href="/rss.xml">RSS</a></span></div></footer> <button type="button" class="to-top svelte-1w1s78c" aria-label="Back to top" title="Back to top" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><!----><!--]--><!--]--> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_1j9tjzz = {
+						base: new URL("../..", location).pathname.slice(0, -1)
+					};
+
+					const element = document.currentScript.parentElement;
+
+					Promise.all([
+						import("../../_app/immutable/entry/start.CrxXOIow.js"),
+						import("../../_app/immutable/entry/app.DJy6xJXP.js")
+					]).then(([kit, app]) => {
+						kit.start(app, element, {
+							node_ids: [0, 7],
+							data: [null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+  </body>
+</html>

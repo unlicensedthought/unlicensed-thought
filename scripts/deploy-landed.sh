@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# deploy-landed.sh <before> <sha>: runs after a commit lands on hee-haw. Builds that exact commit,
-# deploys it, and fails unless the live site serves it.
+# deploy-landed.sh <before> <sha>: runs after a commit lands on hee-haw. Builds that exact commit with the Go
+# generator, deploys it with wk deploy, and fails unless the live site serves it. No Node anywhere.
 #
 # Deploys only when <sha> is GitHub's hee-haw tip right now; an overtaken land is skipped
-# (the newer land deploys itself). Cloudflare credentials come from the environment or `bf`.
+# (the newer land deploys itself). wk deploy reads Cloudflare credentials from the environment or `bf`.
 set -euo pipefail
 export PATH="$HOME/.local/bin:$PATH"
-for tool in git npm node curl; do
+for tool in git go wk curl; do
   command -v "$tool" >/dev/null || { echo "deploy-landed: $tool is not on PATH ($PATH)" >&2; exit 1; }
 done
 
@@ -28,27 +28,17 @@ tip="$(git -C "$ROOT" ls-remote "$REPO" refs/heads/hee-haw | cut -f1)"
 echo "deploy-landed: deploying $full (trunk was $before)"
 
 cd "$ROOT"
-# Install and build run with no Cloudflare credentials in their environment; only wrangler sees them.
-env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID npm ci --no-audit --no-fund --loglevel=error
-env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID npm run build
+# The build runs with no Cloudflare credentials in its environment; only wk deploy sees them.
+env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID -u CF_WORKERS_TOKEN go run ./cmd/sitegen --out build --commit "$full"
 [ "$(cat build/build.txt)" = "$full" ] \
   || { echo "deploy-landed: build/build.txt does not name $full" >&2; exit 1; }
 
-cf_token="${CLOUDFLARE_API_TOKEN:-}"
-cf_account="${CLOUDFLARE_ACCOUNT_ID:-}"
-if [ -z "$cf_token" ] || [ -z "$cf_account" ]; then
-  command -v bf >/dev/null || { echo "deploy-landed: no Cloudflare credentials in the environment and no bf" >&2; exit 1; }
-  [ -n "$cf_token" ] || cf_token="$(bf get CF_WORKERS_TOKEN)"
-  [ -n "$cf_account" ] || cf_account="$(bf get CLOUDFLARE_ACCOUNT_ID)"
-fi
-[ -n "$cf_token" ] && [ -n "$cf_account" ] \
-  || { echo "deploy-landed: empty Cloudflare token or account id" >&2; exit 1; }
-# The build takes a while; a newer land may have reached trunk meanwhile. It deploys itself.
+# The build takes a moment; a newer land may have reached trunk meanwhile. It deploys itself.
 tip="$(git -C "$ROOT" ls-remote "$REPO" refs/heads/hee-haw | cut -f1)"
 [ "$tip" = "$full" ] \
   || { echo "deploy-landed: trunk moved to ${tip:-unreadable} during the build; not deploying $full" >&2; exit 1; }
-CLOUDFLARE_API_TOKEN="$cf_token" CLOUDFLARE_ACCOUNT_ID="$cf_account" ./node_modules/.bin/wrangler deploy
-unset cf_token cf_account
+# wk deploy refuses a dirty tree, so build/ must stay ignored. It checks /health build_commit and rolls back on a miss.
+wk deploy --tag "$full" --health-url "$LIVE/health" .
 
 got=""
 for _ in $(seq 1 30); do

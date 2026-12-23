@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#04080c" />
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+    <link rel="preload" href="../../fonts/karla-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="alternate" type="application/rss+xml" title="Unlicensed Thought" href="../../rss.xml" />
+    <meta http-equiv="content-security-policy" content="default-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; script-src 'self' 'sha256-gm1Ua6H+SzjHYLmXX5SQm3FyqHO3lEUqcqzSBQAS8gk='; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'none'">
+		<link href="../../_app/immutable/entry/start.CrxXOIow.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CA06b3N0.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BoexGTuq.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/-UyI9lYi.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DU0-CSMq.js" rel="modulepreload">
+		<link href="../../_app/immutable/entry/app.DJy6xJXP.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/Bzak7iHL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CxGIQEBY.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CCLWSJsL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BHKrGLme.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/0.fEMoWqC8.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BYdCyQno.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/D2SUzayu.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DkudlMhm.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/7.BsaBQH0D.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BRv-BOW5.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DPkJUn3h.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CpsGCmd0.js" rel="modulepreload">
+		<!--1mw5or0--><meta name="description" content="The commit graph of a year spent running coding agents on my own platform, the incidents that paid for each lesson, and the reversal that mattered more than the volume."/> <link rel="canonical" href="https://unlicensedthought.com/writing/ten-months-as-a-one-person-ai-engineering-org/"/> <meta property="og:title" content="Ten months as a one-person AI engineering org: what the agents built, the times it nearly broke, and why I reined them in"/> <meta property="og:description" content="The commit graph of a year spent running coding agents on my own platform, the incidents that paid for each lesson, and the reversal that mattered more than the volume."/> <meta property="og:url" content="https://unlicensedthought.com/writing/ten-months-as-a-one-person-ai-engineering-org/"/> <meta property="og:type" content="article"/> <meta property="og:site_name" content="Unlicensed Thought"/> <meta property="og:image" content="https://unlicensedthought.com/og.png"/> <meta property="og:image:width" content="1200"/> <meta property="og:image:height" content="630"/> <meta name="twitter:card" content="summary_large_image"/><!----><title>Ten months as a one-person AI engineering org: what the agents built, the times it nearly broke, and why I reined them in · Unlicensed Thought</title>
+		<link href="../../_app/immutable/assets/0.BkFSFndJ.css" rel="stylesheet">
+		<link href="../../_app/immutable/assets/7.CHqbCehO.css" rel="stylesheet">
+  </head>
+  <body data-sveltekit-preload-data="hover">
+    <div style="display: contents"><!--[--><!--[0--><!--[--><a class="skip" href="#main">Skip to content</a> <header class="top svelte-12qhfyh"><div class="wide bar svelte-12qhfyh"><a class="brand svelte-12qhfyh" href="/" aria-label="Unlicensed Thought, home"><img src="/logo.svg" width="40" height="40" alt="Unlicensed Thought logo" class="logo svelte-byj55g"/><!----> <span class="svelte-12qhfyh">Unlicensed <span class="thought svelte-12qhfyh">Thought</span></span></a> <nav aria-label="Primary" class="svelte-12qhfyh"><!--[--><a href="/start/" class="svelte-12qhfyh">Start here</a><a href="/writing/" aria-current="page" class="svelte-12qhfyh">Writing</a><a href="/portfolio/" class="svelte-12qhfyh">Portfolio</a><a href="/about/" class="svelte-12qhfyh">About</a><!--]--></nav></div></header> <main id="main" class="svelte-12qhfyh"><!--[--><!----> <article class="wrap"><p class="meta"><a href="/writing/">Writing</a></p> <h1>Ten months as a one-person AI engineering org: what the agents built, the times it nearly broke, and why I reined them in</h1> <p class="meta"><time datetime="2026-12-21">2026-12-21</time><!--[-1--><!--]--> · 7 min read<!--[0-->· agents, reliability, ci, retrospective<!--]--></p> <div class="prose svelte-1k78aqt"><!----><p>The question people actually want answered about &quot;AI-native&quot; engineers isn&#39;t whether the agents can write code. They can. Can the person run the agents, or do the agents end up running the person? I spent ten months finding out, on purpose, as independent work on my own platform: a control plane, a model router, an agent swarm, an event store and a task tracker, all mine, all built mostly by agents I was supervising.</p>
+<p>This is that year told the only way I&#39;d believe it if someone else wrote it. Every claim of leverage comes with what it cost, and the numbers come from git and from the platform&#39;s own reports, not from my memory. My memory turned out to be a worse source than I&#39;d have liked, and I&#39;ll show you where.</p>
+<h2>The graph</h2>
+<p>Commits to trunk, by month:</p>
+<table>
+<thead>
+<tr>
+<th>Month</th>
+<th>Commits</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>February</td>
+<td>216</td>
+</tr>
+<tr>
+<td>March</td>
+<td>1,754</td>
+</tr>
+<tr>
+<td>April</td>
+<td>1,822</td>
+</tr>
+<tr>
+<td>May</td>
+<td>1,044</td>
+</tr>
+<tr>
+<td>June</td>
+<td>1,269</td>
+</tr>
+<tr>
+<td>July</td>
+<td>856</td>
+</tr>
+<tr>
+<td>August</td>
+<td>326</td>
+</tr>
+<tr>
+<td>September</td>
+<td>314</td>
+</tr>
+<tr>
+<td>October</td>
+<td>516</td>
+</tr>
+<tr>
+<td>November</td>
+<td>1,370</td>
+</tr>
+<tr>
+<td>December, to the 21st</td>
+<td>1,872</td>
+</tr>
+</tbody></table>
+<p>The first commit is February 4th. On February 26th the swarm went push-first and my own tracker replaced the hosted one, and that&#39;s the moment the curve leaves the ground. By April the agents were landing about 60 commits a day, and my reviews of them were quietly turning into skims.</p>
+<p>So what happened in August? Not a vacation. It&#39;s the part of the story I&#39;m proudest of, and I&#39;ll get to it. And yes, December is the biggest month on the chart. I&#39;ll get to that too, because &quot;I reined them in&quot; would be a pretty convenient lie if I left it there.</p>
+<h2>May: one write pattern, most of the bill</h2>
+<p>The tracker kept its state in a SQLite-backed durable object, and every 10 seconds an alarm flushed the router&#39;s bandit arms to it. All of them, every tick, whether anything had changed or not. There were 276 arms (92 models across three context tiers), and the flush used <code>INSERT OR REPLACE</code>, which on a conflict is a delete plus an insert. So two writes per arm, per tick, forever.</p>
+<p>For the billing cycle ending May 4th that one namespace wrote 455,798,142 SQLite rows. That was about 92% of the month&#39;s bill. Spent on what? Saving numbers that hadn&#39;t moved.</p>
+<p>The fix on May 5th flushed only arms that had changed, and cut those writes by 96%. Nine days later the write rate was climbing again. A live tail showed the tracker&#39;s alarm firing 119 times a minute against an expected rate of about two, and each alarm cycle still wrote around 23 rows of metadata. I&#39;d fixed the symptom I measured and left the one I hadn&#39;t, which is the most ordinary mistake in operations and also the one I would have sworn, a week earlier, that I was too careful to make. The second clamp went in and was verified on June 30th.</p>
+<p>The lesson wasn&#39;t &quot;watch your writes.&quot; It was that an agent will happily ship a loop that&#39;s correct, cheap per call, and ruinous in aggregate, and no code review catches that. Only a meter does. The write-stats endpoint that caught the second one is that meter.</p>
+<h2>June: the incident that wasn&#39;t</h2>
+<p>My own notes have a line for June 19th: a poisoned branch, 6.9 million lines gone in one commit. It&#39;s a great line. It was going to be the warning shot in this post.</p>
+<p>Git disagrees. The commit from that day is a task whose job was to delete the poisoned branch, and what it added is a 24-line report saying the branch didn&#39;t exist. No commit on trunk all year touches more than 300,000 lines except the July pair. So either I misremembered or an agent&#39;s summary did it for me and I filed it without checking. I&#39;m going with git, and I&#39;m keeping the paragraph, because a retrospective that only lists the times I was right isn&#39;t one.</p>
+<h2>July 20th: trunk with no tree, restored in eight minutes</h2>
+<p>At 16:08 on July 20th a pull request titled as a type-debt paydown merged into trunk and deleted 5,940 files, 1,318,940 lines, the whole tree including <code>package.json</code>. It got there past the hooks with <code>--no-verify</code>. One of its co-authors was a canary: the kind of deliberately bad input you build so you can watch a gate refuse it. Who refused it? Nobody.</p>
+<p>It didn&#39;t stop there. Three more pull requests merged on top of the empty tree before anyone noticed, because each one was green against a repo that no longer had anything in it to fail. You can&#39;t break a build that doesn&#39;t exist, which is a fun property for a CI system to have.</p>
+<p>The restore landed at 16:16. Eight minutes. It was forward-only: a new commit whose tree is exactly the last full-tree commit, with the four tasks from the pull requests after that commit sent back to the queue. No history was rewritten and no work was lost. That was the part that went right, and it went right because trunk history was still there to copy a tree from.</p>
+<p>&quot;No direct push to trunk&quot; stopped being a habit after that and became a hard block in the pre-push hook. Still is.</p>
+<h2>August and September: slowing down on purpose</h2>
+<p>326 and 314 commits. Deliberately.</p>
+<p>The agents weren&#39;t getting worse. I had stopped being able to tell which of their changes had actually been verified and which had just been merged. Those are very different things that look identical in a commit log. So I spent two months on the boring half of the platform: making each gate show it could fail. That&#39;s where <a href="/writing/six-guards-that-had-never-been-shown-to-fail/">six guards that had never been shown to fail</a> comes from, and where <a href="/writing/a-merge-queue-that-only-ships-what-it-verified/">a merge queue that only ships what it verified</a> started.</p>
+<p>If there&#39;s one signal in this whole post worth anything to someone hiring, it&#39;s this dip. Anybody can turn the volume up. Turning it down while the graph&#39;s still impressive is the part that takes a decision.</p>
+<h2>November 9th: the reaping</h2>
+<p>By November I had the opposite problem. Every incident had left a guard behind, and the guards had multiplied. The global hook config registered 96 hook commands, the project config another 50, and a hook daemon held 26 more rules. Some of them guarded against incidents nobody could name anymore. Some of them existed to test other guards. A few of them made me approve things I&#39;d already asked for, which is a lovely way to burn an afternoon.</p>
+<p>On November 9th I tore it down. Global hooks went from 96 to 14, project hooks from 50 to 3, daemon rules from 26 to 4. Six controls survived, each tied to a real incident and each shown to block a known-bad input:</p>
+<ol>
+<li>deploys only from a pushed trunk commit;</li>
+<li>no token in a git URL;</li>
+<li>no secret literals at commit;</li>
+<li>no destructive git on a dirty tree;</li>
+<li>no direct push to trunk;</li>
+<li>a ban on calling one paid search API.</li>
+</ol>
+<p>The same day, two more commits deleted roughly 14,600 lines of gate code that only asked me for an okay, and about 13,800 lines of unreachable code from the control plane. The rule that came out of it is now written down: a new mechanism has to merge into or replace an old one. The count isn&#39;t allowed to only go up.</p>
+<h2>November 20th: a guard that worked and told nobody</h2>
+<p>Eleven days later the deploy guard did exactly its job. It refuses to deploy a Worker unless the build is exactly the commit, and the installs on the deploy host held entries that weren&#39;t what the package manager links. So every affected deploy got refused, correctly: 1,211 refusals on November 20th, against 31 deploys that got through. Then 1,094 more on the 22nd.</p>
+<p>Every one went into a run log on the deploy host. And who read that log? Nothing and nobody. The guard refused 2,305 deploys in three days and told nobody about any of them. A guard that blocks without telling anyone is only a slightly politer outage.</p>
+<p>By the 23rd the installs were clean: 264 deploys, 3 refusals. And on the 25th the deploy path changed so a skipped or failed deploy is loud to whoever landed the change, instead of being a line in a file on another machine.</p>
+<h2>December: volume came back, and that&#39;s fine</h2>
+<p>December is the busiest month on the chart, and most of it is fixes to the merge queue, the check runner and the tracker. I won&#39;t pretend I tamed the throughput. What changed is what&#39;s allowed to reach trunk. A change lands only with its checks already proven, and the land itself runs nothing. The work a land used to do happens before it, where a failure stops one change instead of everyone&#39;s.</p>
+<p>The volume isn&#39;t the risk. Unverified volume is. In May I couldn&#39;t have told you which of 1,044 commits had been checked against anything. Now the answer&#39;s mechanical, and a land that can&#39;t show its proof gets refused.</p>
+<h2>What stays</h2>
+<p>Starting over with the same agents, three things go in on day one:</p>
+<ul>
+<li><strong>A meter on anything that writes or spends.</strong> Agents ship loops that are correct per call. Only aggregate numbers catch the ones that aren&#39;t, which is also the point of <a href="/writing/admission-by-reservation-not-instantaneous-load/">admission by reservation, not instantaneous load</a>.</li>
+<li><strong>Gates shown to fail.</strong> Feed each one a known-bad input and watch it block. <a href="/writing/three-p0s-that-looked-wired/">Three P0s that looked wired</a> is what happens when you don&#39;t.</li>
+<li><strong>Every refusal is loud.</strong> A refusal nobody sees isn&#39;t a control. <a href="/writing/3380-provider-failures-in-a-row-were-a-policy-failure/">3,380 provider failures in a row</a> is the same lesson from the routing side.</li>
+</ul>
+<p>The agents built most of this platform. I&#39;ll happily take credit for the part where I stopped them, kept six guards that can be shown to fail, and made every refusal reach a person. The no-direct-push block that July paid for is still on trunk this morning.</p>
+<!----></div> <!--[-1--><!--]--> <!--[-1--><!--]--></article><!--]--><!----></main> <footer class="foot svelte-12qhfyh"><div class="wide row svelte-12qhfyh"><span class="meta">© 2026 Adam Scheurer</span> <span class="links svelte-12qhfyh"><a href="https://github.com/unlicensedthought" rel="me">GitHub</a> <a href="https://www.linkedin.com/in/adamscheurer/" rel="me">LinkedIn</a> <a href="/rss.xml">RSS</a></span></div></footer> <button type="button" class="to-top svelte-1w1s78c" aria-label="Back to top" title="Back to top" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><!----><!--]--><!--]--> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_1j9tjzz = {
+						base: new URL("../..", location).pathname.slice(0, -1)
+					};
+
+					const element = document.currentScript.parentElement;
+
+					Promise.all([
+						import("../../_app/immutable/entry/start.CrxXOIow.js"),
+						import("../../_app/immutable/entry/app.DJy6xJXP.js")
+					]).then(([kit, app]) => {
+						kit.start(app, element, {
+							node_ids: [0, 7],
+							data: [null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+  </body>
+</html>

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#04080c" />
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+    <link rel="preload" href="../../fonts/karla-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="alternate" type="application/rss+xml" title="Unlicensed Thought" href="../../rss.xml" />
+    <meta http-equiv="content-security-policy" content="default-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; script-src 'self' 'sha256-gm1Ua6H+SzjHYLmXX5SQm3FyqHO3lEUqcqzSBQAS8gk='; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'none'">
+		<link href="../../_app/immutable/entry/start.CrxXOIow.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CA06b3N0.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BoexGTuq.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/-UyI9lYi.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DU0-CSMq.js" rel="modulepreload">
+		<link href="../../_app/immutable/entry/app.DJy6xJXP.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/Bzak7iHL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CxGIQEBY.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CCLWSJsL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BHKrGLme.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/0.fEMoWqC8.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BYdCyQno.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/D2SUzayu.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DkudlMhm.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/7.BsaBQH0D.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BRv-BOW5.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DPkJUn3h.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CpsGCmd0.js" rel="modulepreload">
+		<!--1mw5or0--><meta name="description" content="A Cloudflare Worker that provisions Zero Trust Access apps from a JSON config, never touches group membership, and audits the whole account for broad policies."/> <link rel="canonical" href="https://unlicensedthought.com/writing/80-access-apps-and-one-wildcard/"/> <meta property="og:title" content="80 Access apps and one wildcard"/> <meta property="og:description" content="A Cloudflare Worker that provisions Zero Trust Access apps from a JSON config, never touches group membership, and audits the whole account for broad policies."/> <meta property="og:url" content="https://unlicensedthought.com/writing/80-access-apps-and-one-wildcard/"/> <meta property="og:type" content="article"/> <meta property="og:site_name" content="Unlicensed Thought"/> <meta property="og:image" content="https://unlicensedthought.com/og.png"/> <meta property="og:image:width" content="1200"/> <meta property="og:image:height" content="630"/> <meta name="twitter:card" content="summary_large_image"/><!----><title>80 Access apps and one wildcard · Unlicensed Thought</title>
+		<link href="../../_app/immutable/assets/0.BkFSFndJ.css" rel="stylesheet">
+		<link href="../../_app/immutable/assets/7.CHqbCehO.css" rel="stylesheet">
+  </head>
+  <body data-sveltekit-preload-data="hover">
+    <div style="display: contents"><!--[--><!--[0--><!--[--><a class="skip" href="#main">Skip to content</a> <header class="top svelte-12qhfyh"><div class="wide bar svelte-12qhfyh"><a class="brand svelte-12qhfyh" href="/" aria-label="Unlicensed Thought, home"><img src="/logo.svg" width="40" height="40" alt="Unlicensed Thought logo" class="logo svelte-byj55g"/><!----> <span class="svelte-12qhfyh">Unlicensed <span class="thought svelte-12qhfyh">Thought</span></span></a> <nav aria-label="Primary" class="svelte-12qhfyh"><!--[--><a href="/start/" class="svelte-12qhfyh">Start here</a><a href="/writing/" aria-current="page" class="svelte-12qhfyh">Writing</a><a href="/portfolio/" class="svelte-12qhfyh">Portfolio</a><a href="/about/" class="svelte-12qhfyh">About</a><!--]--></nav></div></header> <main id="main" class="svelte-12qhfyh"><!--[--><!----> <article class="wrap"><p class="meta"><a href="/writing/">Writing</a></p> <h1>80 Access apps and one wildcard</h1> <p class="meta"><time datetime="2026-06-22">2026-06-22</time><!--[-1--><!--]--> · 7 min read<!--[0-->· security, cloudflare, infrastructure, authorization<!--]--></p> <div class="prose svelte-1k78aqt"><!----><p>Doing it by hand in the dashboard got me about 80 Cloudflare Access apps that shared one <code>email_domain</code> wildcard, plus some stray emails. Then I wrote a Worker so I&#39;d never build another one by hand, and the most useful thing in it turned out to be what it refuses to write.</p>
+<p>That&#39;s the whole story. The rest is how it works, what I got wrong on the way, and what it still doesn&#39;t cover. The code is at <a href="https://github.com/unlicensedthought/examples/tree/hee-haw/cf-access-provisioner">github.com/unlicensedthought/examples/tree/hee-haw/cf-access-provisioner</a>, cleaned of everything specific to my setup.</p>
+<h2>The problem</h2>
+<p>Access is Cloudflare&#39;s gate in front of an app. You make an app, you give it a policy, and the policy says who gets in. In the dashboard that&#39;s a few clicks, so you do it a lot. The notes from my first setup say the manual path produced about 80 apps sharing an <code>email_domain</code> wildcard and some stray emails. I didn&#39;t plan that. It&#39;s what the manual path hands you when nothing&#39;s checking.</p>
+<p>Why&#39;s a domain wildcard bad? It says &quot;anyone with an address at this domain&quot;, which is fine right up until the domain isn&#39;t only you, or until you add the fortieth app and forget the wildcard came along. And once it&#39;s in 80 places, you don&#39;t have a policy. You have 80 policies that happen to match.</p>
+<p>So I wanted three things:</p>
+<ol>
+<li>One config in, one correct app out, and running it twice changes nothing.</li>
+<li>A hard no on the wildcard, in the input and in what&#39;s actually live.</li>
+<li>A way to ask the whole account &quot;who can get in where?&quot; and get an answer.</li>
+</ol>
+<h2>What I built</h2>
+<p>It&#39;s a Worker with four routes behind a bearer token.</p>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>POST /v1/access/provision</code></td>
+<td>Validate the config, create or update the app and its allow policy, check the result, test the login</td>
+</tr>
+<tr>
+<td><code>POST /v1/access/validate</code></td>
+<td>Follow the login redirect and check each provider&#39;s callback</td>
+</tr>
+<tr>
+<td><code>GET /v1/access/audit</code></td>
+<td>Classify every app on the account</td>
+</tr>
+<tr>
+<td><code>GET /v1/access/membership</code></td>
+<td>Is this email in this group? Asked live</td>
+</tr>
+</tbody></table>
+<p>The config needs a hostname, an app name and the name of a shared Access group. Everything else has a hardened default: 24-hour sessions, an HTTP-only cookie, <code>lax</code> same-site. Unknown keys are rejected. The wildcard check runs in two places. The schema refuses any override email that starts with <code>@</code> or contains a <code>*</code>. And after the write, a second check reads the app&#39;s live policies and fails on an <code>email_domain</code> rule or an <code>everyone</code> rule. The first catches the config. The second catches the account, which might have been edited since.</p>
+<p>Idempotent here means boring. The app is found by exact domain: update if it&#39;s there, create if it isn&#39;t. The allow policy is the same. There&#39;s a test that provisions an existing app and asserts no second create happened.</p>
+<h3>The group it won&#39;t write</h3>
+<p>Here&#39;s the part I&#39;m least proud of and most glad about.</p>
+<p>The allow policy doesn&#39;t list people. It points at a shared group, so adding someone means editing the group in the dashboard and nothing else. My first version also <em>wrote</em> the group. If a config carried <code>override_emails</code>, the caller passed an empty list for the group&#39;s members, and the code &quot;reconciled&quot; the group to match. A single provisioning run would have set the shared group&#39;s include list to empty. Every app that referenced it would have locked everyone out, in one API call, with no warning.</p>
+<p>The comment I left in the file says it better than I can: that was &quot;a lockout waiting to happen&quot;. I&#39;m not going to tell you it didn&#39;t bite, because the file doesn&#39;t say either way.</p>
+<p>The fix isn&#39;t a smarter reconcile. It&#39;s no reconcile. <code>ensureGroup</code> now does three things:</p>
+<ul>
+<li>If the group exists, leave it strictly alone and report the members actually found.</li>
+<li>If the caller expected members the live group doesn&#39;t have, log a drift line. Don&#39;t fix it.</li>
+<li>If the group doesn&#39;t exist and there are no seed members, throw. A shared allowlist should be created on purpose, not conjured empty by a deploy.</li>
+</ul>
+<p>The reasoning is the same as the wildcard problem, just pointed the other way. The dashboard is the one place that knows who&#39;s in a group. Code that also writes membership is a second source of truth, and two sources of truth fight in the dark. There are tests for each case, including one named for the lockout.</p>
+<h2>The audit</h2>
+<p>The audit reads every app&#39;s allow policies and gives each app one of four verdicts, against a list of emails you say you expect:</p>
+<table>
+<thead>
+<tr>
+<th>Verdict</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>only-allowlisted</code></td>
+<td>Only expected emails, or only group references</td>
+</tr>
+<tr>
+<td><code>broad</code></td>
+<td>An extra email, an <code>email_domain</code>, an IP range or some other rule</td>
+</tr>
+<tr>
+<td><code>no-allow-policy</code></td>
+<td>Nothing lets anyone in</td>
+</tr>
+<tr>
+<td><code>everyone</code></td>
+<td>An <code>everyone</code> rule</td>
+</tr>
+</tbody></table>
+<p>Each row also lists the extra emails and flags. It&#39;s the programmatic version of the manual sweep that found the 80 apps. You pass <code>expected</code> yourself. The source defaulted it to my own address, which is a lousy thing to bake into code you&#39;re about to publish, and an empty default would flag every app. So a missing <code>expected</code> is a 400 now.</p>
+<h2>Membership, checked live</h2>
+<p>Consumer apps behind Access want to know whether a signed-in user is in a group. Access doesn&#39;t tell them. My notes in the file give three reasons, each checked against Cloudflare&#39;s docs when I wrote it: group membership isn&#39;t in the JWT, there&#39;s no API call that answers &quot;is X in Y&quot;, and there&#39;s no push event when a group changes. So the Worker reads the group from Cloudflare on every request and evaluates the rules itself.</p>
+<p>It holds no cache across requests. A comment in the file puts the load at a few to about 15 requests a day against a 1,200-per-5-minutes account limit, so a cache would buy nothing, and it would make the advertised <code>ttl_seconds: 60</code> a lie. A test builds a fresh resolver per request and goes red if someone hoists it.</p>
+<p>The rule I care about: if it can&#39;t decide, it doesn&#39;t say no. A group with a rule it doesn&#39;t understand (IP, country, email lists, IdP groups) is unresolvable, and the route answers 502 with no <code>memberships</code> field at all. A <code>false</code> looks exactly like a real deny, and it would quietly demote someone who belongs. A 502 tells the caller to revoke the session and ask again. Honest, and a little rude.</p>
+<h2>What I found extracting it</h2>
+<p>I&#39;d planned to copy the code and swap the names. Four things changed on the way, and I&#39;d rather say so than slip them in.</p>
+<ol>
+<li><strong>The 48-hour app.</strong> The route checked session length <em>after</em> provisioning. A config with a 48-hour session got written, then rejected with a 422. Rejected, but live. The config-level checks now run before any write, and a test sends a 48-hour config and asserts zero non-GET calls. I removed the new line to confirm the test fails without it. It did, 1 of 124.</li>
+<li><strong>A wildcard message that never showed.</strong> The schema validated emails with a strict email check, and with the zod version I installed (4.6) that failed first, so a wildcard got &quot;invalid email&quot; instead of the wildcard message. Still rejected, just badly explained. Wildcard check first now.</li>
+<li><strong>Two defaults I&#39;d baked in.</strong> The allowlist group name and the audit&#39;s expected email both had a default tied to my setup. Both are required inputs now.</li>
+<li><strong>Secrets.</strong> The original read its credentials through a key store of mine. The extract takes plain Worker secrets.</li>
+</ol>
+<h2>The result</h2>
+<p>Not much of it is a measurement, and I won&#39;t dress it up. The source has 108 <code>it()</code> calls across 8 files, not counting its parameterised <code>it.each</code> blocks. The extract runs 124 cases once parameterised cases are expanded, all passing, with the typecheck, run by one <code>verify.sh</code>. Every test mocks <code>fetch</code>.</p>
+<p>The ~80 figure is from my own notes, not a count I took from the account today. I don&#39;t have audit output to show you. The audit&#39;s classifier is tested on synthetic policies. I haven&#39;t published a run against a real account here.</p>
+<h2>What it doesn&#39;t do</h2>
+<ul>
+<li><strong>The audit doesn&#39;t open groups.</strong> An app allowing <code>group: X</code> is <code>only-allowlisted</code> even if X holds a wildcard. I can&#39;t see inside the groups from here, so the wildcard has one place left to hide. Check the groups yourself.</li>
+<li><strong>Hardening that fails after a write still fails after the write.</strong> Session and cookie rules run first. The live-policy check can&#39;t, because the policies don&#39;t exist yet. You get a 422 with the app already there.</li>
+<li><strong>It&#39;s narrow.</strong> Self-hosted apps, allow and service-token policies, four rule kinds in membership. No other app types.</li>
+<li><strong>No rate limiting and no retries</strong> on Cloudflare&#39;s API.</li>
+<li><strong>It has only met mocks.</strong> The tests prove the logic. They don&#39;t prove Cloudflare&#39;s API still answers the way my stubs do.</li>
+</ul>
+<p>The lesson I&#39;d hand you isn&#39;t &quot;use my Worker&quot;. It&#39;s that a check has to be able to disagree with the thing it checks, and one of the two has to win. Here the dashboard wins on who&#39;s in a group, and the code wins on what an app may allow. The receipt: delete the one pre-write line, and 1 of 124 tests goes red.</p>
+<!----></div> <!--[-1--><!--]--> <!--[-1--><!--]--></article><!--]--><!----></main> <footer class="foot svelte-12qhfyh"><div class="wide row svelte-12qhfyh"><span class="meta">© 2026 Adam Scheurer</span> <span class="links svelte-12qhfyh"><a href="https://github.com/unlicensedthought" rel="me">GitHub</a> <a href="https://www.linkedin.com/in/adamscheurer/" rel="me">LinkedIn</a> <a href="/rss.xml">RSS</a></span></div></footer> <button type="button" class="to-top svelte-1w1s78c" aria-label="Back to top" title="Back to top" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><!----><!--]--><!--]--> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_1j9tjzz = {
+						base: new URL("../..", location).pathname.slice(0, -1)
+					};
+
+					const element = document.currentScript.parentElement;
+
+					Promise.all([
+						import("../../_app/immutable/entry/start.CrxXOIow.js"),
+						import("../../_app/immutable/entry/app.DJy6xJXP.js")
+					]).then(([kit, app]) => {
+						kit.start(app, element, {
+							node_ids: [0, 7],
+							data: [null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+  </body>
+</html>

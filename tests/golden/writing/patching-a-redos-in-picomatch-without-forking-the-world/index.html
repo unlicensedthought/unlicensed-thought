@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#04080c" />
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+    <link rel="preload" href="../../fonts/karla-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="alternate" type="application/rss+xml" title="Unlicensed Thought" href="../../rss.xml" />
+    <meta http-equiv="content-security-policy" content="default-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; script-src 'self' 'sha256-gm1Ua6H+SzjHYLmXX5SQm3FyqHO3lEUqcqzSBQAS8gk='; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'none'">
+		<link href="../../_app/immutable/entry/start.CrxXOIow.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CA06b3N0.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BoexGTuq.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/-UyI9lYi.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DU0-CSMq.js" rel="modulepreload">
+		<link href="../../_app/immutable/entry/app.DJy6xJXP.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/Bzak7iHL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CxGIQEBY.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CCLWSJsL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BHKrGLme.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/0.fEMoWqC8.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BYdCyQno.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/D2SUzayu.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DkudlMhm.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/7.BsaBQH0D.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BRv-BOW5.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DPkJUn3h.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CpsGCmd0.js" rel="modulepreload">
+		<!--1mw5or0--><meta name="description" content="A glob library under most JavaScript build tools had an unfixed regex advisory, so I refused one construct, kept every other byte identical, and made the copy fail the build if it drifts."/> <link rel="canonical" href="https://unlicensedthought.com/writing/patching-a-redos-in-picomatch-without-forking-the-world/"/> <meta property="og:title" content="Patching a ReDoS in picomatch without forking the world"/> <meta property="og:description" content="A glob library under most JavaScript build tools had an unfixed regex advisory, so I refused one construct, kept every other byte identical, and made the copy fail the build if it drifts."/> <meta property="og:url" content="https://unlicensedthought.com/writing/patching-a-redos-in-picomatch-without-forking-the-world/"/> <meta property="og:type" content="article"/> <meta property="og:site_name" content="Unlicensed Thought"/> <meta property="og:image" content="https://unlicensedthought.com/og.png"/> <meta property="og:image:width" content="1200"/> <meta property="og:image:height" content="630"/> <meta name="twitter:card" content="summary_large_image"/><!----><title>Patching a ReDoS in picomatch without forking the world · Unlicensed Thought</title>
+		<link href="../../_app/immutable/assets/0.BkFSFndJ.css" rel="stylesheet">
+		<link href="../../_app/immutable/assets/7.CHqbCehO.css" rel="stylesheet">
+  </head>
+  <body data-sveltekit-preload-data="hover">
+    <div style="display: contents"><!--[--><!--[0--><!--[--><a class="skip" href="#main">Skip to content</a> <header class="top svelte-12qhfyh"><div class="wide bar svelte-12qhfyh"><a class="brand svelte-12qhfyh" href="/" aria-label="Unlicensed Thought, home"><img src="/logo.svg" width="40" height="40" alt="Unlicensed Thought logo" class="logo svelte-byj55g"/><!----> <span class="svelte-12qhfyh">Unlicensed <span class="thought svelte-12qhfyh">Thought</span></span></a> <nav aria-label="Primary" class="svelte-12qhfyh"><!--[--><a href="/start/" class="svelte-12qhfyh">Start here</a><a href="/writing/" aria-current="page" class="svelte-12qhfyh">Writing</a><a href="/portfolio/" class="svelte-12qhfyh">Portfolio</a><a href="/about/" class="svelte-12qhfyh">About</a><!--]--></nav></div></header> <main id="main" class="svelte-12qhfyh"><!--[--><!----> <article class="wrap"><p class="meta"><a href="/writing/">Writing</a></p> <h1>Patching a ReDoS in picomatch without forking the world</h1> <p class="meta"><time datetime="2026-11-18">2026-11-18</time><!--[-1--><!--]--> · 6 min read<!--[0-->· supply-chain, npm, testing, security<!--]--></p> <div class="prose svelte-1k78aqt"><!----><p>I couldn&#39;t fix a ReDoS in picomatch, so I vendored 4.0.7, made it refuse one construct, and made the copy fail the build the moment it drifts. That&#39;s the whole post. It isn&#39;t an exploit write-up, and it isn&#39;t a claim that I fixed the matcher.</p>
+<p>picomatch is a glob matcher. You&#39;ve probably got it in your build chain and never typed its name. It sits under vite, vitest, tinyglobby and fdir, and it turns strings like <code>src/**/*.test.ts</code> into regular expressions.</p>
+<p>In October 2026 an advisory was published against it: picomatch through 4.0.7 can compile certain repeated-extglob patterns into a regex that backtracks badly. A build or test run that feeds it one of those patterns can hang. As I write this, the latest release on npm is still 4.0.7, and the OSV record for the advisory is marked withdrawn, with no fixed version listed. The withdrawal note points at an upstream discussion that I didn&#39;t read closely enough to summarise. So I won&#39;t.</p>
+<p>I&#39;m not going to show the pattern or a timing. The advisory lists no fix, its status is unclear, and a copy-paste reproduction doesn&#39;t help anybody who&#39;s trying to keep a build alive.</p>
+<h2>The problem in plain terms</h2>
+<p>I don&#39;t call picomatch myself. The tools I use do. So I can&#39;t fix the call sites, because they live inside other people&#39;s packages, and I couldn&#39;t wait either, because no fixed release existed and &quot;a slow build&quot; is a miserable thing to debug at the wrong moment.</p>
+<p>The options were:</p>
+<ol>
+<li>Do nothing and accept the risk.</li>
+<li>Pin to an older picomatch. The advisory range starts at zero, so that doesn&#39;t help.</li>
+<li>Fork picomatch, rename it, and maintain it.</li>
+<li>Vendor picomatch, change as little as possible, and make the change checkable.</li>
+</ol>
+<p>I took the fourth. Obviously.</p>
+<h2>What I built</h2>
+<p>The package is picomatch 4.0.7 with one change. Repeated extglobs, written <code>+(...)</code> and <code>*(...)</code>, now throw a <code>TypeError</code> with a stable code instead of being compiled. Every other pattern goes through the original code.</p>
+<p>The change is one block at the top of the function that opens an extglob in <code>lib/parse.js</code>. It&#39;s seven lines, two of them comments. The other files (<code>index.js</code>, <code>posix.js</code>, and the rest of <code>lib/</code>) are byte-identical to the 4.0.7 tarball. I checked that with <code>diff</code> against <code>npm pack picomatch@4.0.7</code>.</p>
+<p>Why refuse rather than rewrite the regex? Because I didn&#39;t need those constructs. The tools I use pass their own default patterns to picomatch, and those use only the optional form, <code>?(...)</code>, which is unchanged, and so are <code>@(...)</code>, <code>!(...)</code>, escaped characters, and anything run with <code>noextglob: true</code>. Refusing a feature I don&#39;t use is a much smaller claim than &quot;I fixed the matcher&quot;. And I&#39;m not qualified to rewrite a regex compiler&#39;s backtracking behaviour and tell you it&#39;s right. I am qualified to say this construct now fails loudly and everything else is the same. That&#39;s the claim.</p>
+<p>It&#39;s wired in with an npm override. The form that works is <code>&quot;overrides&quot;: { &quot;picomatch&quot;: &quot;$picomatch&quot; }</code> with a <code>file:</code> dev dependency. A plain <code>file:</code> override can make npm loop on packages that list picomatch as a peer.</p>
+<h2>Proving it changed only one thing</h2>
+<p>A vendored copy of someone else&#39;s parser is only acceptable if you can show you didn&#39;t break it. So I showed it three ways.</p>
+<p><strong>Golden cases.</strong> I recorded 104 cases from real picomatch 4.0.7: 26 patterns, four option sets, a fixed list of paths. For each case the test checks which paths match, the exact source of the compiled regex, and the output of <code>scan</code>. The patterns include the defaults that vite and vitest use, plus common config globs. All 104 match the guarded copy exactly.</p>
+<p><strong>A refusal test.</strong> Every repeated extglob must be refused on <code>picomatch()</code>, <code>isMatch</code>, <code>makeRe</code> and <code>parse</code>, and each refusal must take under 50 ms. The list includes nested and prefixed forms such as <code>**/+(x).js</code> and a pattern inside an array.</p>
+<p><strong>A negative run.</strong> A test that can&#39;t fail isn&#39;t a test. So there&#39;s a second one that cuts the guard block out of a temporary copy of the tree, which leaves upstream&#39;s parser, and then asserts that the same refusal check <em>fails</em> on it. It does fail. When I point it at an unpacked real picomatch 4.0.7, it fails there as well. For this public version I rebuilt the refusal check around ordinary patterns such as <code>+(a)</code>, so the repo contains no pathological input. The unguarded copy simply doesn&#39;t throw, and the check catches that.</p>
+<p>In the extracted repo, <code>scripts/verify.sh</code> runs four gates: install, build (a syntax check of every file), the tests, and a sync/check smoke test. The test run is 12 tests; 11 pass and one is skipped unless you set a path to upstream.</p>
+<h2>Making the patch drift-proof</h2>
+<p>A patched copy rots in a specific way. Someone edits it by hand to fix something else. Someone re-vendors from the wrong version. Someone deletes the guard block to silence a message. The override still points at the folder, so everything looks fine. Everything&#39;s lying. It just looks fine.</p>
+<p>So the copy carries a stamp. <code>sync</code> copies the package into <code>vendor/</code> in a repo and writes a <code>.source</code> file with the version, the file count, and a tree hash. The hash is sha256 over the sorted lines of <code>&lt;path&gt;</code> and the git blob id of each file, with the stamp itself excluded. Blob ids mean the same hash can be computed from files on disk or from a git tree.</p>
+<p><code>check</code> then fails the build, with exit code 1, if:</p>
+<ul>
+<li>any file in the vendored copy differs from the stamp by even one byte, or a file is extra or missing;</li>
+<li>the stamp doesn&#39;t match the canonical package (a stale or forged stamp);</li>
+<li>nothing is vendored at all.</li>
+</ul>
+<p><code>sync</code> also refuses to overwrite a directory that has no stamp, because silently replacing a hand-edited copy would hide whatever was changed in it. You delete it in its own commit, then sync.</p>
+<p>The original tool was a Go program that read the canonical tree out of a private monorepo. For the public repo I rewrote it as a single dependency-free Node script that reads from the package itself, since a stranger doesn&#39;t have a private monorepo to point it at. It has five tests: a clean sync passes; a changed byte, an extra file and a missing file each fail; a forged stamp fails; an unstamped directory isn&#39;t overwritten; and an empty repo fails.</p>
+<h2>Knowing when to throw it away</h2>
+<p>A guard you never remove is its own kind of debt. So <code>check</code> also runs an upstream check, a short script that asks the OSV API and the npm registry whether a fixed picomatch exists. It exits 10 when it finds a fixed version, and <code>check</code> then fails with a message that says to remove the override and the vendored folder. If the lookup can&#39;t run, it warns and passes, unless you ask for <code>--strict-upstream</code>.</p>
+<p>Today it reports &quot;still unfixed&quot;. It prints the withdrawal timestamp now too, because I noticed while writing this that a withdrawn record with no fix looks the same as an unfixed one. They aren&#39;t the same thing.</p>
+<h2>What it doesn&#39;t do</h2>
+<ul>
+<li>It doesn&#39;t fix picomatch. It refuses a construct. If a tool of yours needs <code>+(...)</code> or <code>*(...)</code>, the guard breaks it, on purpose and with a clear error.</li>
+<li>It covers 4.0.7 only. The original also had a 2.x variant. I left it out of the public repo.</li>
+<li>The drift check is a hash comparison, not a signature. If someone edits both the vendored files and the stamp, <code>check</code> passes against the stamp. It still fails against the canonical package, but only if you run it from a trustworthy copy of that package.</li>
+<li>It doesn&#39;t prove there&#39;s no <em>other</em> copy of picomatch in your dependency tree. <code>npm ls picomatch</code> is the tool for that.</li>
+<li>The golden cases cover 26 patterns and 4 option sets. That&#39;s a regression net for the paths I care about, not proof that every pattern behaves the same.</li>
+<li>The upstream check trusts the OSV record. If that record is wrong or gets withdrawn without a fix, the answer &quot;still unfixed&quot; may be stale in either direction.</li>
+<li>I haven&#39;t reported anything new upstream. This is a local mitigation.</li>
+</ul>
+<p>One refused construct, seven added lines, everything else byte for byte. The receipt: <code>scripts/verify.sh</code> passes all four gates.</p>
+<p>Code: <a href="https://github.com/unlicensedthought/examples/tree/hee-haw/picomatch-extglob-guard">https://github.com/unlicensedthought/examples/tree/hee-haw/picomatch-extglob-guard</a>. The picomatch files stay under their original MIT license; the new parts are Apache-2.0.</p>
+<!----></div> <!--[-1--><!--]--> <!--[-1--><!--]--></article><!--]--><!----></main> <footer class="foot svelte-12qhfyh"><div class="wide row svelte-12qhfyh"><span class="meta">© 2026 Adam Scheurer</span> <span class="links svelte-12qhfyh"><a href="https://github.com/unlicensedthought" rel="me">GitHub</a> <a href="https://www.linkedin.com/in/adamscheurer/" rel="me">LinkedIn</a> <a href="/rss.xml">RSS</a></span></div></footer> <button type="button" class="to-top svelte-1w1s78c" aria-label="Back to top" title="Back to top" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><!----><!--]--><!--]--> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_1j9tjzz = {
+						base: new URL("../..", location).pathname.slice(0, -1)
+					};
+
+					const element = document.currentScript.parentElement;
+
+					Promise.all([
+						import("../../_app/immutable/entry/start.CrxXOIow.js"),
+						import("../../_app/immutable/entry/app.DJy6xJXP.js")
+					]).then(([kit, app]) => {
+						kit.start(app, element, {
+							node_ids: [0, 7],
+							data: [null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+  </body>
+</html>

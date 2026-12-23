@@ -1,0 +1,132 @@
+{{define "content"}}
+{{- with .Data}}
+<section class="wrap hero">
+  <p class="label">{{.Headline.Label}}</p>
+  <h1>{{.Headline.Title}}</h1>
+  <p class="lede">{{.Headline.Lede}}</p>
+  <ul class="expertise" aria-label="Areas of expertise">
+    {{- range .Expertise}}<li>{{.}}</li>{{end}}
+  </ul>
+  <ul class="glance" aria-label="At a glance">
+    {{- range .Glance}}
+    <li><strong>{{.Figure}}</strong> <span>{{.Text}}</span></li>
+    {{- end}}
+  </ul>
+  <nav class="toc" aria-label="Case studies">
+    {{- range .Cases}}
+    <a href="#{{.ID}}">{{.Name}}</a>
+    {{- end}}
+    <a href="#open-source">More open source</a>
+    <a href="#capabilities">Capabilities</a>
+    <a href="#before">Before this</a>
+  </nav>
+</section>
+
+<section class="wrap" id="capabilities">
+  <h2>Capabilities</h2>
+  <div class="caps">
+    {{- range .Capabilities}}
+    <div class="cap">
+      <h3>{{.Area}}</h3>
+      <p class="meta">{{.Where}}</p>
+      <ul>{{range .Items}}<li>{{.}}</li>{{end}}</ul>
+    </div>
+    {{- end}}
+  </div>
+</section>
+{{range .Cases}}
+<article class="wrap case" id="{{.ID}}">
+  <p class="label">{{.Kicker}}</p>
+  <h2>{{.Name}}</h2>
+  <p class="case-headline">{{.Headline}}</p>
+  <ul class="results" aria-label="Results">
+    {{- range .Results}}
+    <li><strong>{{.Figure}}</strong> <span>{{.Text}}</span></li>
+    {{- end}}
+  </ul>
+  <dl>
+    <dt>Problem</dt>
+    <dd>{{.Problem}}</dd>
+    <dt>My role</dt>
+    <dd>{{.Role}}</dd>
+    <dt>What I did</dt>
+    <dd><ul>{{range .Actions}}<li>{{.}}</li>{{end}}</ul></dd>
+    <dt>Constraints and limits</dt>
+    <dd><ul>{{range .Constraints}}<li>{{.}}</li>{{end}}</ul></dd>
+    {{- if .Open}}
+    <dt>Still open</dt>
+    <dd><ul>{{range .Open}}<li>{{.}}</li>{{end}}</ul></dd>
+    {{- end}}
+  </dl>
+  <p class="meta">
+    {{.Stack}}{{if .Href}} · <a href="{{.Href}}">{{.LinkLabel}}</a>{{end}}
+  </p>
+</article>
+{{end}}
+<section class="wrap" id="open-source">
+  <h2>More open source</h2>
+  <p class="meta">Smaller tools, each with a write-up of what it does and where it stops.</p>
+  <ul class="oss">
+    {{- range .OpenSource}}
+    <li>
+      <a class="repo" href="{{.Href}}">{{.Repo}}</a>
+      <p>{{.What}}</p>
+      <p class="meta"><a href="/writing/{{.Post}}/">{{.PostTitle}}</a></p>
+    </li>
+    {{- end}}
+  </ul>
+</section>
+
+<section class="wrap bridge">
+  <h2>Why operations, then AI</h2>
+  <p>{{.Bridge}}</p>
+</section>
+
+<section class="wrap" id="before">
+  <h2>Before this</h2>
+  {{- range .Supporting}}
+  <div class="support">
+    <h3>{{.Where}} <span class="meta">{{.When}}</span></h3>
+    <ul>{{range .Points}}<li>{{.}}</li>{{end}}</ul>
+  </div>
+  {{- end}}
+  <p>Write-ups of the open-source work are on the <a href="/writing/">Writing</a> page.</p>
+</section>
+{{- end}}
+{{end}}
+{{define "css"}}
+  .hero { padding-top: var(--ut-space-6); }
+  .lede { font-size: 1.15rem; color: var(--ut-text-secondary); max-width: 38rem; }
+  .glance, .results { list-style: none; padding: 0; display: grid; gap: var(--ut-space-3); }
+  .glance { margin: var(--ut-space-6) 0 0; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+  .glance li, .results li { border-top: 1px solid var(--ut-border); padding-top: var(--ut-space-3); }
+  .glance strong, .results strong { display: block; font-family: var(--ut-font-display); font-weight: 400; font-size: 1.5rem; color: var(--ut-accent); }
+  .glance span, .results span { color: var(--ut-text-secondary); }
+  .expertise { list-style: none; padding: 0; margin: var(--ut-space-4) 0 0; display: flex; flex-wrap: wrap; gap: var(--ut-space-2); }
+  .expertise li { border: 1px solid var(--ut-border); border-radius: 999px; padding: 0.2rem 0.75rem; font-size: 0.9rem; color: var(--ut-text-secondary); }
+  .caps { display: grid; gap: var(--ut-space-4); grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+  .cap { background: var(--ut-surface-card); border: 1px solid var(--ut-border); border-radius: var(--ut-radius-md); padding: var(--ut-space-4) var(--ut-space-5); }
+  .cap h3 { margin: 0; font-size: 1.05rem; }
+  .cap .meta { margin: var(--ut-space-1) 0 var(--ut-space-2); }
+  .cap ul { margin: 0; padding-left: 1.1rem; }
+  .cap li { margin-bottom: var(--ut-space-1); }
+  .toc { display: flex; flex-wrap: wrap; gap: var(--ut-space-2) var(--ut-space-4); margin-top: var(--ut-space-6); }
+  .case { border-top: 1px solid var(--ut-border); margin-top: var(--ut-space-7, 3.5rem); padding-top: var(--ut-space-5); scroll-margin-top: var(--ut-space-5); }
+  .case h2 { margin-top: var(--ut-space-1); }
+  .case-headline { font-size: 1.15rem; max-width: 40rem; }
+  .results { margin: var(--ut-space-4) 0; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+  dl { margin: 0; }
+  dt { color: var(--ut-text-label); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; margin-top: var(--ut-space-4); }
+  dd { margin: var(--ut-space-1) 0 0; }
+  dd ul, .support ul { margin: 0; padding-left: 1.2rem; }
+  dd li, .support li { margin-bottom: var(--ut-space-1); }
+  #open-source { scroll-margin-top: var(--ut-space-5); }
+  .oss { list-style: none; padding: 0; margin: var(--ut-space-4) 0 0; display: grid; gap: var(--ut-space-3) var(--ut-space-5); grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
+  .oss li { border-top: 1px solid var(--ut-border); padding-top: var(--ut-space-3); }
+  .oss .repo { font-family: var(--ut-font-display); font-size: 1.1rem; }
+  .oss p { margin: var(--ut-space-1) 0 0; }
+  .bridge p { max-width: 40rem; color: var(--ut-text-secondary); }
+  .support { margin-top: var(--ut-space-4); }
+  .support h3 { font-size: 1.05rem; margin-bottom: var(--ut-space-1); }
+  .support h3 .meta { font-weight: 400; margin-left: var(--ut-space-2); }
+{{end}}

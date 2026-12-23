@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#04080c" />
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+    <link rel="preload" href="../../fonts/karla-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="alternate" type="application/rss+xml" title="Unlicensed Thought" href="../../rss.xml" />
+    <meta http-equiv="content-security-policy" content="default-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; script-src 'self' 'sha256-gm1Ua6H+SzjHYLmXX5SQm3FyqHO3lEUqcqzSBQAS8gk='; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'none'">
+		<link href="../../_app/immutable/entry/start.CrxXOIow.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CA06b3N0.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BoexGTuq.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/-UyI9lYi.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DU0-CSMq.js" rel="modulepreload">
+		<link href="../../_app/immutable/entry/app.DJy6xJXP.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/Bzak7iHL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CxGIQEBY.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CCLWSJsL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BHKrGLme.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/0.fEMoWqC8.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BYdCyQno.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/D2SUzayu.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DkudlMhm.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/7.BsaBQH0D.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BRv-BOW5.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DPkJUn3h.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CpsGCmd0.js" rel="modulepreload">
+		<!--1mw5or0--><meta name="description" content="A three-judge panel scored 810 rewrite candidates; caching raised cost at no quality gain, and a fallback backend I hadn't noticed was skewing the model comparison."/> <link rel="canonical" href="https://unlicensedthought.com/writing/caching-made-my-rewrite-pipeline-cost-more/"/> <meta property="og:title" content="Caching made my rewrite pipeline cost more, and the cheap-model verdict only half held"/> <meta property="og:description" content="A three-judge panel scored 810 rewrite candidates; caching raised cost at no quality gain, and a fallback backend I hadn't noticed was skewing the model comparison."/> <meta property="og:url" content="https://unlicensedthought.com/writing/caching-made-my-rewrite-pipeline-cost-more/"/> <meta property="og:type" content="article"/> <meta property="og:site_name" content="Unlicensed Thought"/> <meta property="og:image" content="https://unlicensedthought.com/og.png"/> <meta property="og:image:width" content="1200"/> <meta property="og:image:height" content="630"/> <meta name="twitter:card" content="summary_large_image"/><!----><title>Caching made my rewrite pipeline cost more, and the cheap-model verdict only half held · Unlicensed Thought</title>
+		<link href="../../_app/immutable/assets/0.BkFSFndJ.css" rel="stylesheet">
+		<link href="../../_app/immutable/assets/7.CHqbCehO.css" rel="stylesheet">
+  </head>
+  <body data-sveltekit-preload-data="hover">
+    <div style="display: contents"><!--[--><!--[0--><!--[--><a class="skip" href="#main">Skip to content</a> <header class="top svelte-12qhfyh"><div class="wide bar svelte-12qhfyh"><a class="brand svelte-12qhfyh" href="/" aria-label="Unlicensed Thought, home"><img src="/logo.svg" width="40" height="40" alt="Unlicensed Thought logo" class="logo svelte-byj55g"/><!----> <span class="svelte-12qhfyh">Unlicensed <span class="thought svelte-12qhfyh">Thought</span></span></a> <nav aria-label="Primary" class="svelte-12qhfyh"><!--[--><a href="/start/" class="svelte-12qhfyh">Start here</a><a href="/writing/" aria-current="page" class="svelte-12qhfyh">Writing</a><a href="/portfolio/" class="svelte-12qhfyh">Portfolio</a><a href="/about/" class="svelte-12qhfyh">About</a><!--]--></nav></div></header> <main id="main" class="svelte-12qhfyh"><!--[--><!----> <article class="wrap"><p class="meta"><a href="/writing/">Writing</a></p> <h1>Caching made my rewrite pipeline cost more, and the cheap-model verdict only half held</h1> <p class="meta"><time datetime="2026-06-20">2026-06-20</time><!--[-1--><!--]--> · 7 min read<!--[0-->· llm-evaluation, cost, judge-panel, infrastructure<!--]--></p> <div class="prose svelte-1k78aqt"><!----><p>Caching made my rewrite pipeline more expensive, and a model that cost a third as much lost about a tenth of a point out of five. That was the headline from my v2 run. Half of it survived a second look, and the other half had a fallback backend hiding in it.</p>
+<p>So don&#39;t read this as a model leaderboard. It&#39;s one pipeline, one build, 90 text segments, and a harness you can run on your own data: <a href="https://github.com/unlicensedthought/examples/tree/hee-haw/llm-rewrite-cost-quality">llm-rewrite-cost-quality</a>.</p>
+<h2>The problem</h2>
+<p>The pipeline rewrites passages of long-form fiction in three tiers. T1 compresses a passage by 15 to 25 percent. T2 shifts the register to something conversational. T1 tries a deterministic compressor first and falls back to a small model. In this run the small model handled most of the calls. T2 and T3 are model calls. Every call costs a fraction of a cent.</p>
+<p>Fractions of a cent add up over a whole book, so I wanted the cheapest config that didn&#39;t hurt the text. The space was small, two model sizes (Gemini Flash and the smaller Flash-Lite), context cache on or off, three tiers, nine cells. I wanted dollars per call and a quality score for each. And &quot;quality&quot; is where evals go soft.</p>
+<h2>What I built</h2>
+<p>The harness has three parts.</p>
+<p><strong>Generation.</strong> For each of 90 segments (15 books, 3 chapters each, 2 segments per chapter, picked with a seeded random generator) it fires every config cell at the live pipeline. That&#39;s 810 candidates. Each call gets a fresh seed so no cell reads another cell&#39;s cached answer. Usage and cost come back with every response.</p>
+<p><strong>A judge panel.</strong> Three judges score each rewrite on five dimensions from 1 to 5: faithfulness, causal preservation, style, fluency, conciseness. Two are Claude under two different lenses: one leans on content integrity (invented or dropped facts, severed cause and effect), the other on prose quality. The third is DeepSeek. The plan was that no judge had written any candidate, since the candidates were Gemini and models tend to grade their own family&#39;s output kindly. Did that hold? Not fully. More on that below. The composite is a weighted sum: faithfulness 0.35, causal 0.25, style 0.15, fluency 0.15, conciseness 0.10.</p>
+<p><strong>An analyzer.</strong> It computes agreement between judges, cost and quality per cell, and the Pareto frontier: the cells where nothing else is both cheaper and better.</p>
+<p>The run scored 430 quality keys (one per segment, tier and requested model), which made 1,278 judge rows. Total generation cost for all 810 calls was $0.04646.</p>
+<h2>The measured result</h2>
+<p>First question: do the judges agree? If they don&#39;t, the rest is noise.</p>
+<table>
+<thead>
+<tr>
+<th>Judge pair</th>
+<th>Pearson r</th>
+<th>mean abs difference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Claude lens 0 vs lens 1</td>
+<td>0.92</td>
+<td>0.16</td>
+</tr>
+<tr>
+<td>Claude lens 0 vs DeepSeek</td>
+<td>0.72</td>
+<td>0.37</td>
+</tr>
+<tr>
+<td>Claude lens 1 vs DeepSeek</td>
+<td>0.73</td>
+<td>0.39</td>
+</tr>
+</tbody></table>
+<p>The two Claude lenses agree closely, which is partly because they&#39;re the same model. The cross-model pairs are weaker but usable. My first run, 270 candidates and 145 keys, had cross-model r of 0.59 and 0.58. This one, with a bigger sample, has 0.72 and 0.73. DeepSeek also scores a little higher on average: 4.53 against 4.44 and 4.38.</p>
+<p>Now the frontier. Three cells sit on it, straight from the report:</p>
+<table>
+<thead>
+<tr>
+<th>Cell</th>
+<th>$/call</th>
+<th>Q (of 5)</th>
+<th>quality per dollar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>T2, Flash, cache off</td>
+<td>0.00013</td>
+<td>4.72</td>
+<td>35,586</td>
+</tr>
+<tr>
+<td>T2, Flash-Lite, cache off</td>
+<td>0.00004</td>
+<td>4.62</td>
+<td>128,296</td>
+</tr>
+<tr>
+<td>T1, deterministic, cache off</td>
+<td>0.00001</td>
+<td>4.30</td>
+<td>382,308</td>
+</tr>
+</tbody></table>
+<p>Every cache-on cell sits off the frontier. Take the T3 cells, where every successful call was served by the same backend:</p>
+<table>
+<thead>
+<tr>
+<th>T3 cell</th>
+<th>cache off $/call</th>
+<th>cache on $/call</th>
+<th>input tokens off</th>
+<th>input tokens on</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Flash</td>
+<td>0.00004</td>
+<td>0.00011</td>
+<td>272</td>
+<td>3,973</td>
+</tr>
+<tr>
+<td>Flash-Lite</td>
+<td>0.00001</td>
+<td>0.00004</td>
+<td>272</td>
+<td>3,987</td>
+</tr>
+</tbody></table>
+<p>Cache on sends about fifteen times the input tokens, 3,861 of them reported as cached, and the bill went up anyway. Cache-on cost more than cache-off in all four model-and-tier pairs that have both, and the T3 pair is the clean one. So I turned context cache off.</p>
+<h2>Where I was wrong, part one: &quot;identical quality&quot;</h2>
+<p>My report said cache-on costs more &quot;at identical quality.&quot; Look at the quality column. Cache-on and cache-off cells match to the second decimal in every pair, and I&#39;d have called that a finding. It&#39;s how I built the key. A judged unit is keyed by segment, tier and requested model, and the cache setting isn&#39;t in the key. One candidate per key goes to the judges, and both cache cells inherit its score.</p>
+<p>So the harness never checked whether cache changes the text. I&#39;m confident it shouldn&#39;t. But confident and measured aren&#39;t the same thing, and my report claimed the second one.</p>
+<h2>Where I was wrong, part two: the reliability story</h2>
+<p>The cache-on cells also failed more. Of 360 cache-on calls, 90 came back HTTP 500. Of 450 cache-off calls, 33 did. The worst cell, T3 Flash-Lite with cache on, failed 48 of 90, which is why its verifier pass rate reads 47 percent. Every call that did succeed passed the verifier: 687 of 687.</p>
+<p>My report blamed cache-creation contention under load, since I ran six requests at a time. Plausible. Untested. T2 Flash with cache off also failed 29 of 90, so cache isn&#39;t the only thing failing here. The honest sentence is that cache-on failed more often in this run, and I haven&#39;t isolated why.</p>
+<h2>Where I was wrong, part three: who answered</h2>
+<p>This is the one that cost me. The model comparison I led with is T2, Flash-Lite at $0.00004 and 4.62 quality against Flash at $0.00013 and 4.72. Three and a quarter times cheaper for 0.10 less. I wrote that line, and I shipped on it.</p>
+<p>Then I split the table by which backend actually served each call, using the <code>model_version</code> field the pipeline returns. I&#39;d never once grouped by it. Of 286 successful T2 calls, 102 had been answered by a DeepSeek model through a fallback path, not by Gemini. They cost about $0.0002 a call, against $0.00002 to $0.00012 for the Gemini-served T2 calls. Those 102 calls were 44 percent of the whole run&#39;s spend: $0.02055 of $0.04646.</p>
+<p>It hit the Flash cells much harder than the Flash-Lite ones, so my &quot;Flash&quot; cost was partly a DeepSeek cost wearing a Gemini label. Nice label. Wrong bill.</p>
+<p>Here&#39;s T2 quality with the Gemini-served and fallback-served calls pulled apart, cache settings pooled:</p>
+<table>
+<thead>
+<tr>
+<th>T2 model</th>
+<th>served by</th>
+<th>judged units</th>
+<th>Q</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Flash-Lite</td>
+<td>Gemini</td>
+<td>54</td>
+<td>4.62</td>
+</tr>
+<tr>
+<td>Flash-Lite</td>
+<td>DeepSeek</td>
+<td>33</td>
+<td>4.63</td>
+</tr>
+<tr>
+<td>Flash</td>
+<td>Gemini</td>
+<td>39</td>
+<td>4.79</td>
+</tr>
+<tr>
+<td>Flash</td>
+<td>DeepSeek</td>
+<td>35</td>
+<td>4.64</td>
+</tr>
+</tbody></table>
+<p>Compare Gemini to Gemini and the gap is 0.17, not 0.10. And the cost ratio, Gemini-served only, cache off, is about 3.4 times ($0.000055 against $0.000016), though the Flash figure rests on 25 calls. So does the cheap model still win on quality per dollar? It does. It just loses more than I said, because my report didn&#39;t know it was mixing two vendors.</p>
+<p>There&#39;s a second hole in the same place. DeepSeek was one of my judges, and it scored 68 of the 430 units that a DeepSeek model had also written. That&#39;s a sixth of the sample. The Claude judges were clean, but the cross-model agreement numbers carry that overlap.</p>
+<h2>What it doesn&#39;t do</h2>
+<ul>
+<li><strong>It doesn&#39;t prove cache leaves the text alone.</strong> I judged one candidate per key. Judging both would cost twice and settle it.</li>
+<li><strong>It doesn&#39;t explain the failures.</strong> 123 of 810 calls returned HTTP 500. I have a guess about concurrency and no experiment behind it.</li>
+<li><strong>The sample is small.</strong> 90 segments, 15 books, a few dozen judged units in some cells. I haven&#39;t measured how far Q moves with a different seed, so I wouldn&#39;t lean on a 0.1 gap.</li>
+<li><strong>The judges are models.</strong> Three models agreeing isn&#39;t the same as a reader agreeing. There&#39;s no human anchor in this run. The repo also has a stricter rubric scorer with a Cohen&#39;s kappa gate. It&#39;s unit-tested, but none of the numbers above came from it.</li>
+<li><strong>The causal check is thin.</strong> An automatic check that anchor phrases survive found 4 of 4. Four is four, and that&#39;s all it is.</li>
+<li><strong>It&#39;s one build.</strong> One deployed version of the pipeline, and prices move.</li>
+<li><strong>The book text isn&#39;t in the repo.</strong> The repo has the harness, 56 tests, and a synthetic run with made-up numbers.</li>
+</ul>
+<h2>The transferable part</h2>
+<p>A pooled table answers &quot;what does this config cost&quot; only if every call in the cell went where you asked, and mine didn&#39;t. So any cost eval of mine now gets a column for who served the call, next to the count of failures, before anyone reads a single dollar figure.</p>
+<p>I added that check to the harness and ran it on the real run. It reproduced my v2 report to the last digit before it showed me the split. Receipt: 810 candidates, 102 answered by the wrong vendor, one headline that moved from 0.10 to 0.17.</p>
+<!----></div> <!--[-1--><!--]--> <!--[0--><section class="open svelte-1k78aqt" aria-labelledby="open"><h2 id="open" class="svelte-1k78aqt">Still open</h2> <p class="meta">What I said this doesn't do yet and mean to fix or measure. Each one moves to Updates when it's done.</p> <ul class="svelte-1k78aqt"><!--[--><li class="svelte-1k78aqt">Measure how far Q moves with a different seed.</li><!--]--></ul></section><!--]--></article><!--]--><!----></main> <footer class="foot svelte-12qhfyh"><div class="wide row svelte-12qhfyh"><span class="meta">© 2026 Adam Scheurer</span> <span class="links svelte-12qhfyh"><a href="https://github.com/unlicensedthought" rel="me">GitHub</a> <a href="https://www.linkedin.com/in/adamscheurer/" rel="me">LinkedIn</a> <a href="/rss.xml">RSS</a></span></div></footer> <button type="button" class="to-top svelte-1w1s78c" aria-label="Back to top" title="Back to top" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><!----><!--]--><!--]--> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_1j9tjzz = {
+						base: new URL("../..", location).pathname.slice(0, -1)
+					};
+
+					const element = document.currentScript.parentElement;
+
+					Promise.all([
+						import("../../_app/immutable/entry/start.CrxXOIow.js"),
+						import("../../_app/immutable/entry/app.DJy6xJXP.js")
+					]).then(([kit, app]) => {
+						kit.start(app, element, {
+							node_ids: [0, 7],
+							data: [null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+  </body>
+</html>

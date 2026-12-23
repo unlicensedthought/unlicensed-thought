@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#04080c" />
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+    <link rel="preload" href="../../fonts/karla-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="alternate" type="application/rss+xml" title="Unlicensed Thought" href="../../rss.xml" />
+    <meta http-equiv="content-security-policy" content="default-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; script-src 'self' 'sha256-gm1Ua6H+SzjHYLmXX5SQm3FyqHO3lEUqcqzSBQAS8gk='; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'none'">
+		<link href="../../_app/immutable/entry/start.CrxXOIow.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CA06b3N0.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BoexGTuq.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/-UyI9lYi.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DU0-CSMq.js" rel="modulepreload">
+		<link href="../../_app/immutable/entry/app.DJy6xJXP.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/Bzak7iHL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CxGIQEBY.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CCLWSJsL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BHKrGLme.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/0.fEMoWqC8.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BYdCyQno.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/D2SUzayu.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DkudlMhm.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/7.BsaBQH0D.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BRv-BOW5.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DPkJUn3h.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CpsGCmd0.js" rel="modulepreload">
+		<!--1mw5or0--><meta name="description" content="Most eval scripts fail open. goldenwatch names six ways a golden-set check goes quietly wrong, and refuses each one."/> <link rel="canonical" href="https://unlicensedthought.com/writing/how-goldenwatch-refuses-a-release/"/> <meta property="og:title" content="How goldenwatch refuses a release"/> <meta property="og:description" content="Most eval scripts fail open. goldenwatch names six ways a golden-set check goes quietly wrong, and refuses each one."/> <meta property="og:url" content="https://unlicensedthought.com/writing/how-goldenwatch-refuses-a-release/"/> <meta property="og:type" content="article"/> <meta property="og:site_name" content="Unlicensed Thought"/> <meta property="og:image" content="https://unlicensedthought.com/og.png"/> <meta property="og:image:width" content="1200"/> <meta property="og:image:height" content="630"/> <meta name="twitter:card" content="summary_large_image"/><!----><title>How goldenwatch refuses a release · Unlicensed Thought</title>
+		<link href="../../_app/immutable/assets/0.BkFSFndJ.css" rel="stylesheet">
+		<link href="../../_app/immutable/assets/7.CHqbCehO.css" rel="stylesheet">
+  </head>
+  <body data-sveltekit-preload-data="hover">
+    <div style="display: contents"><!--[--><!--[0--><!--[--><a class="skip" href="#main">Skip to content</a> <header class="top svelte-12qhfyh"><div class="wide bar svelte-12qhfyh"><a class="brand svelte-12qhfyh" href="/" aria-label="Unlicensed Thought, home"><img src="/logo.svg" width="40" height="40" alt="Unlicensed Thought logo" class="logo svelte-byj55g"/><!----> <span class="svelte-12qhfyh">Unlicensed <span class="thought svelte-12qhfyh">Thought</span></span></a> <nav aria-label="Primary" class="svelte-12qhfyh"><!--[--><a href="/start/" class="svelte-12qhfyh">Start here</a><a href="/writing/" aria-current="page" class="svelte-12qhfyh">Writing</a><a href="/portfolio/" class="svelte-12qhfyh">Portfolio</a><a href="/about/" class="svelte-12qhfyh">About</a><!--]--></nav></div></header> <main id="main" class="svelte-12qhfyh"><!--[--><!----> <article class="wrap"><p class="meta"><a href="/writing/">Writing</a></p> <h1>How goldenwatch refuses a release</h1> <p class="meta"><time datetime="2026-11-16">2026-11-16</time><!--[-1--><!--]--> · 3 min read<!--[0-->· evals, llm, release-gates<!--]--></p> <div class="prose svelte-1k78aqt"><!----><p>Golden-set checks sound simple. Keep a fixed set of cases, run your LLM feature against them, compare with last time, and block the release if the score has started to drop. So where&#39;s the trouble? Look at what the check does when something around it breaks. Most eval scripts fail open. They can&#39;t do the job and they report it done anyway.</p>
+<p>On a plant floor, the instrument that worries you isn&#39;t the one that alarms. It&#39;s the one that reads normal while the process drifts. <a href="https://github.com/unlicensedthought/goldenwatch">goldenwatch</a> is a golden-set harness built on that idea, and it gives every way the check can go wrong without telling you its own named outcome instead of a score.</p>
+<h2>Six ways a check lies</h2>
+<p><strong>The run hits its token budget halfway.</strong> A typical script scores whatever it reached and reports that as the number. But the number&#39;s about a smaller set than your baseline was. So you&#39;re not looking at your test anymore. Mine returns <code>incomplete</code> and lists every case it didn&#39;t grade.</p>
+<p><strong>The provider&#39;s down for part of the run.</strong> Count those as wrong answers and outages look like regressions. Drop them silently and regressions look like outages. I count them as outages, and once they pass 5% of the set the run&#39;s <code>incomplete</code>.</p>
+<p><strong>Someone edited the golden set.</strong> Compare a new set with an old baseline and you&#39;ve compared two different tests. Which is useless. So it hashes the dataset and returns <code>incomparable</code> until you re-baseline.</p>
+<p><strong>The eval job crashes before it reports.</strong> You get silence, and silence reads as &quot;nothing to report&quot;. The <code>runWatched</code> wrapper sends a &quot;could not run&quot; notice when the job dies, so you never mistake a missing report for a clean one.</p>
+<p><strong>One small tag wobbles by chance.</strong> With few cases per tag, noise alone moves one tag or another on every run. So it only names a tag as the cause when the fall is bigger than chance can explain. Otherwise you&#39;re looking at noise and have to treat it that way.</p>
+<p><strong>The set is too small to see the drop you care about.</strong> This one&#39;s the hardest to see, because the check passes. Green, and wrong. <code>detectionPower</code> tells you the odds that your set would&#39;ve caught the drop you care about at all.</p>
+<h2>The arithmetic of a green check</h2>
+<p>Say your feature agrees with its golden set 90% of the time, and you run a one-sided test at 5%.</p>
+<table>
+<thead>
+<tr>
+<th>Cases</th>
+<th>Chance to catch a 5-point drop</th>
+<th>Chance to catch a 10-point drop</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>38</td>
+<td>30%</td>
+<td>62%</td>
+</tr>
+<tr>
+<td>100</td>
+<td>51%</td>
+<td>90%</td>
+</tr>
+<tr>
+<td>200</td>
+<td>73%</td>
+<td>99%</td>
+</tr>
+<tr>
+<td>500</td>
+<td>96%</td>
+<td>100%</td>
+</tr>
+</tbody></table>
+<p>A 38-case set that comes back green has a 70% chance of missing a 5-point regression. That&#39;s arithmetic. Nothing had to be measured to get it. And <code>casesNeeded(0.9, 0.05)</code> says you&#39;d want 253 cases for a fair shot at seeing it.</p>
+<h2>What it looks like</h2>
+<p>The repo&#39;s demo runs a simulated classifier through these situations. Think of a seeded coin with a fixed error rate per tag. So every number&#39;s synthetic. All of it.</p>
+<pre><code>1. Same prompt, a different sampling seed (noise, not a regression)
+   baseline 94.0%, rerun 92.0% -&gt; pass
+
+2. A prompt change that breaks one intent
+   regressed
+   agreement fell 10.5 points (94.0% -&gt; 83.5%), limit 3.0
+   tag meta: 96.0% -&gt; 62.0% over 50 cases
+
+3. The same change, but the new prompt uses three times the tokens
+   graded 67 of 200, agreement over those 83.6% -&gt; incomplete
+   stopped at the token budget with 133 of 200 cases ungraded
+
+4. The eval job itself crashes
+   ok=false, crash reported=true, sent: &quot;demo golden: the report could not run&quot;
+</code></pre>
+<p>Case 3 is what I built this for. That partial score of 83.6% would&#39;ve read as a regression worth chasing, or, with another mix of cases, as a pass. Either way, it was a number for a test nobody ran. Which is the whole problem.</p>
+<h2>What it doesn&#39;t do</h2>
+<ul>
+<li>The gate compares against fixed tolerances, 3 points by default. It doesn&#39;t test the overall drop for significance, so use <code>detectionPower</code> to pick a set size and tolerance that mean something together.</li>
+<li>The power figures use normal approximations. They&#39;re rough below roughly 30 cases or above roughly 97% agreement.</li>
+<li>You supply the grading. There&#39;s no built-in LLM judge.</li>
+<li>Cases run one at a time, in order. There&#39;s no storage, so you keep baselines wherever you like.</li>
+</ul>
+<p>There&#39;s nothing to install at runtime, it&#39;s written in TypeScript, and it runs on Node and on edge runtimes. Twelve tests. PolyForm Noncommercial 1.0.0: free for noncommercial use, and a commercial licence is available on request.</p>
+<!----></div> <!--[-1--><!--]--> <!--[0--><section class="open svelte-1k78aqt" aria-labelledby="open"><h2 id="open" class="svelte-1k78aqt">Still open</h2> <p class="meta">What I said this doesn't do yet and mean to fix or measure. Each one moves to Updates when it's done.</p> <ul class="svelte-1k78aqt"><!--[--><li class="svelte-1k78aqt">Ship a built-in LLM judge as an option.</li><li class="svelte-1k78aqt">Run cases concurrently, with a limit.</li><!--]--></ul></section><!--]--></article><!--]--><!----></main> <footer class="foot svelte-12qhfyh"><div class="wide row svelte-12qhfyh"><span class="meta">© 2026 Adam Scheurer</span> <span class="links svelte-12qhfyh"><a href="https://github.com/unlicensedthought" rel="me">GitHub</a> <a href="https://www.linkedin.com/in/adamscheurer/" rel="me">LinkedIn</a> <a href="/rss.xml">RSS</a></span></div></footer> <button type="button" class="to-top svelte-1w1s78c" aria-label="Back to top" title="Back to top" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><!----><!--]--><!--]--> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_1j9tjzz = {
+						base: new URL("../..", location).pathname.slice(0, -1)
+					};
+
+					const element = document.currentScript.parentElement;
+
+					Promise.all([
+						import("../../_app/immutable/entry/start.CrxXOIow.js"),
+						import("../../_app/immutable/entry/app.DJy6xJXP.js")
+					]).then(([kit, app]) => {
+						kit.start(app, element, {
+							node_ids: [0, 7],
+							data: [null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+  </body>
+</html>

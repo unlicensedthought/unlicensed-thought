@@ -18,15 +18,14 @@ git fetch -q "$REPO" hee-haw
 git checkout -q --detach FETCH_HEAD
 sha="$(git rev-parse HEAD)"
 
-env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID npm ci --no-audit --no-fund --loglevel=error
-env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID npm run build
+env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID -u CF_WORKERS_TOKEN go run ./cmd/sitegen --out build --commit "$sha"
 want="$(cat build/released.txt)"
 live="$(curl -fsS -m 20 -H 'Cache-Control: no-cache' "$LIVE/released.txt")" \
   || { echo "release-due: could not read $LIVE/released.txt" >&2; exit 1; }
 
 new="$(comm -13 <(printf '%s\n' "$live" | sort) <(printf '%s\n' "$want" | sort) | sed '/^$/d')"
 gone="$(comm -23 <(printf '%s\n' "$live" | sort) <(printf '%s\n' "$want" | sort) | sed '/^$/d')"
-node scripts/schedule.mjs | sed 's/^/scheduled /'
+go run ./cmd/sitegen schedule | sed 's/^/scheduled /'
 
 if [ -z "$new" ] && [ -z "$gone" ]; then
   echo "release-due: nothing due; live matches $sha's release set"

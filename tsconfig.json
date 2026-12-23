@@ -1,4 +1,12 @@
 {
-  "extends": "./.svelte-kit/tsconfig.json",
-  "compilerOptions": { "strict": true, "moduleResolution": "bundler", "skipLibCheck": true, "checkJs": true, "allowJs": true }
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "es2022",
+    "moduleResolution": "bundler",
+    "lib": ["es2022", "webworker"],
+    "types": [],
+    "strict": true,
+    "noEmit": true
+  },
+  "include": ["src/worker.ts"]
 }

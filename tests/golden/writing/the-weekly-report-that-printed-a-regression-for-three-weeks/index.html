@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#04080c" />
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+    <link rel="preload" href="../../fonts/karla-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="alternate" type="application/rss+xml" title="Unlicensed Thought" href="../../rss.xml" />
+    <meta http-equiv="content-security-policy" content="default-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; script-src 'self' 'sha256-gm1Ua6H+SzjHYLmXX5SQm3FyqHO3lEUqcqzSBQAS8gk='; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'none'">
+		<link href="../../_app/immutable/entry/start.CrxXOIow.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CA06b3N0.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BoexGTuq.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/-UyI9lYi.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DU0-CSMq.js" rel="modulepreload">
+		<link href="../../_app/immutable/entry/app.DJy6xJXP.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/Bzak7iHL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CxGIQEBY.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CCLWSJsL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BHKrGLme.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/0.fEMoWqC8.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BYdCyQno.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/D2SUzayu.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DkudlMhm.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/7.BsaBQH0D.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BRv-BOW5.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DPkJUn3h.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CpsGCmd0.js" rel="modulepreload">
+		<!--1mw5or0--><meta name="description" content="A cost change in a model router dropped a classifier's agreement by 13 to 24 points. The weekly eval printed every bad number and compared it with nothing, so it took five weeks and a person to notice."/> <link rel="canonical" href="https://unlicensedthought.com/writing/the-weekly-report-that-printed-a-regression-for-three-weeks/"/> <meta property="og:title" content="The weekly report that printed a regression for three weeks"/> <meta property="og:description" content="A cost change in a model router dropped a classifier's agreement by 13 to 24 points. The weekly eval printed every bad number and compared it with nothing, so it took five weeks and a person to notice."/> <meta property="og:url" content="https://unlicensedthought.com/writing/the-weekly-report-that-printed-a-regression-for-three-weeks/"/> <meta property="og:type" content="article"/> <meta property="og:site_name" content="Unlicensed Thought"/> <meta property="og:image" content="https://unlicensedthought.com/og.png"/> <meta property="og:image:width" content="1200"/> <meta property="og:image:height" content="630"/> <meta name="twitter:card" content="summary_large_image"/><!----><title>The weekly report that printed a regression for three weeks · Unlicensed Thought</title>
+		<link href="../../_app/immutable/assets/0.BkFSFndJ.css" rel="stylesheet">
+		<link href="../../_app/immutable/assets/7.CHqbCehO.css" rel="stylesheet">
+  </head>
+  <body data-sveltekit-preload-data="hover">
+    <div style="display: contents"><!--[--><!--[0--><!--[--><a class="skip" href="#main">Skip to content</a> <header class="top svelte-12qhfyh"><div class="wide bar svelte-12qhfyh"><a class="brand svelte-12qhfyh" href="/" aria-label="Unlicensed Thought, home"><img src="/logo.svg" width="40" height="40" alt="Unlicensed Thought logo" class="logo svelte-byj55g"/><!----> <span class="svelte-12qhfyh">Unlicensed <span class="thought svelte-12qhfyh">Thought</span></span></a> <nav aria-label="Primary" class="svelte-12qhfyh"><!--[--><a href="/start/" class="svelte-12qhfyh">Start here</a><a href="/writing/" aria-current="page" class="svelte-12qhfyh">Writing</a><a href="/portfolio/" class="svelte-12qhfyh">Portfolio</a><a href="/about/" class="svelte-12qhfyh">About</a><!--]--></nav></div></header> <main id="main" class="svelte-12qhfyh"><!--[--><!----> <article class="wrap"><p class="meta"><a href="/writing/">Writing</a></p> <h1>The weekly report that printed a regression for three weeks</h1> <p class="meta"><time datetime="2026-11-16">2026-11-16</time><!--[-1--><!--]--> · 4 min read<!--[0-->· evals, llm, release-gates<!--]--></p> <div class="prose svelte-1k78aqt"><!----><p>A golden set with no baseline comparison isn&#39;t an eval. It&#39;s a logging job. I had one, it logged a 24-point regression in an LLM feature three Mondays running, and nobody noticed until the rows got laid side by side for an unrelated reason.</p>
+<p>This is that incident, with the product, provider and model names taken out. The numbers are the project&#39;s own stored weekly rows. It&#39;s the reason <a href="https://github.com/unlicensedthought/goldenwatch">goldenwatch</a> gates against a baseline instead of printing a score and wishing you luck.</p>
+<h2>The setup</h2>
+<p>The feature classified incoming messages. The golden set was 38 hand-labelled cases, and every Monday a job ran each one through the classifier and through a generation step after it.</p>
+<p>It tracked two numbers. The first was agreement between the classifier&#39;s structured output and the labels. The second was a mechanical pass rate on the generated text. The weekly report printed both. And it compared them with nothing at all.</p>
+<h2>What happened</h2>
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Agreement</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>2026-10-05</td>
+<td>89.5%</td>
+<td>baseline run</td>
+</tr>
+<tr>
+<td>2026-10-05</td>
+<td>86.8%</td>
+<td>baseline run</td>
+</tr>
+<tr>
+<td>2026-10-12</td>
+<td>89.5%</td>
+<td>baseline run</td>
+</tr>
+<tr>
+<td>2026-10-13</td>
+<td></td>
+<td>router change: provider fallback order reordered for quota and cost</td>
+</tr>
+<tr>
+<td>2026-10-26</td>
+<td>71.1%</td>
+<td>18.4 points down</td>
+</tr>
+<tr>
+<td>2026-11-02</td>
+<td>76.3%</td>
+<td>13.2 points down</td>
+</tr>
+<tr>
+<td>2026-11-09</td>
+<td>65.8%</td>
+<td>23.7 points down</td>
+</tr>
+<tr>
+<td>2026-11-16</td>
+<td>89.5%</td>
+<td>after the fix</td>
+</tr>
+</tbody></table>
+<p>So what changed? No prompt changed. No case changed. The same model family was now being served first by a different hosting provider, and that was enough.</p>
+<p>The errors had one shape. In the worst run, 12 of the 13 disagreeing cases were two yes/no flags coming back false where the label said true. The classifier had just stopped raising its two warning flags. No error. No noise. Just fewer flags. The free-form category field stayed at one error the whole time, which is a lovely detail if you enjoy being misled by the part that still works.</p>
+<h2>Why nobody saw it</h2>
+<p>Three bad runs went by. It was found on 2026-11-16, about five weeks after the change, by laying the weekly rows side by side during a review of cost and latency. Three things hid it.</p>
+<p><strong>Nothing compared the week with a baseline.</strong> The report printed 71.1% exactly the way it had printed 89.5%. Same font, same row, same cheerful lack of opinion.</p>
+<p><strong>The other number went up.</strong> Over the same runs, the pass rate on generated text rose from the 70s into the 80s. One metric fell while the other climbed, so the report read as mixed, not broken. Mixed is the most dangerous word a dashboard can make you think.</p>
+<p><strong>It wasn&#39;t a prompt change.</strong> It was a routing change made for cost, in a different part of the system, with no reason to think about the classifier. Nobody runs the evals after reordering a fallback list. That&#39;s the whole problem in one sentence.</p>
+<h2>Was the set just too small?</h2>
+<p>That was my first excuse, so it&#39;s worth checking. Could 38 cases even see a drop like this? A 38-case set is small. For a feature at 89.5%, it has about a 29% chance of catching a 5-point drop, and 61% for a 10-point drop (one-sided test at 5%).</p>
+<p>But this drop wasn&#39;t 5 points. It was 13 to 24, and for drops that size the same 38 cases have a 76% to 98% chance of seeing it:</p>
+<pre><code class="language-ts">import { detectionPower } from &#39;goldenwatch&#39;;
+
+detectionPower(38, 0.895, 0.05);  // 0.29
+detectionPower(38, 0.895, 0.132); // 0.76
+detectionPower(38, 0.895, 0.237); // 0.98
+</code></pre>
+<p>So the set could see it. The report couldn&#39;t. I&#39;d built an instrument with decent eyesight and then never asked it to look at anything.</p>
+<h2>What a gate does with the same rows</h2>
+<p>Store the 2026-10-12 run as the baseline. With goldenwatch&#39;s default tolerance of 3 points, <code>regressionGate</code> returns <code>regressed</code> on 2026-10-26, the first run after the change. That&#39;s three weeks earlier than I found it, and it happens on the run itself, not whenever a person gets curious.</p>
+<p>Tag the cases by the behaviour they exercise, with the two flags as tags, and the gate also names which tags fell. That&#39;s the part that took five weeks to learn by hand: not &quot;agreement dropped&quot;, but &quot;the classifier stopped flagging things&quot;.</p>
+<h2>How it got pinned and fixed</h2>
+<p>By elimination, which is the unglamorous way most of these go. The one commit that touched a prompt file in that window didn&#39;t touch the classification prompt. The cases had no commits at all. The router order was the only change left standing. So, the router. Turning the model&#39;s reasoning mode on and off made no visible difference, so it wasn&#39;t that either.</p>
+<p>The fix sent the classification step alone back to the original provider and left every other call on the new order. The next run scored 89.5%. Back where it started, five weeks late.</p>
+<h2>What I&#39;d tell you to take from it</h2>
+<ol>
+<li><strong>Gate on a baseline.</strong> A score with nothing to compare against is a diary entry.</li>
+<li><strong>Store the baseline with the dataset&#39;s hash,</strong> so an edited set can&#39;t be compared with an old one by accident.</li>
+<li><strong>Tag cases by behaviour.</strong> A per-tag fall names the broken behaviour on the day it breaks.</li>
+<li><strong>Treat a routing or provider change as a model change.</strong> Run the golden set on it before it ships, not the Monday after.</li>
+<li><strong>Know what your set size can and can&#39;t see,</strong> and print it in the report next to the score.</li>
+</ol>
+<p>The report did its job perfectly, three weeks in a row. It just never had a job worth doing.</p>
+<!----></div> <!--[-1--><!--]--> <!--[-1--><!--]--></article><!--]--><!----></main> <footer class="foot svelte-12qhfyh"><div class="wide row svelte-12qhfyh"><span class="meta">© 2026 Adam Scheurer</span> <span class="links svelte-12qhfyh"><a href="https://github.com/unlicensedthought" rel="me">GitHub</a> <a href="https://www.linkedin.com/in/adamscheurer/" rel="me">LinkedIn</a> <a href="/rss.xml">RSS</a></span></div></footer> <button type="button" class="to-top svelte-1w1s78c" aria-label="Back to top" title="Back to top" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><!----><!--]--><!--]--> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_1j9tjzz = {
+						base: new URL("../..", location).pathname.slice(0, -1)
+					};
+
+					const element = document.currentScript.parentElement;
+
+					Promise.all([
+						import("../../_app/immutable/entry/start.CrxXOIow.js"),
+						import("../../_app/immutable/entry/app.DJy6xJXP.js")
+					]).then(([kit, app]) => {
+						kit.start(app, element, {
+							node_ids: [0, 7],
+							data: [null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+  </body>
+</html>

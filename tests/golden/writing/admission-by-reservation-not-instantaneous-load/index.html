@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#04080c" />
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+    <link rel="preload" href="../../fonts/karla-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="alternate" type="application/rss+xml" title="Unlicensed Thought" href="../../rss.xml" />
+    <meta http-equiv="content-security-policy" content="default-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; script-src 'self' 'sha256-gm1Ua6H+SzjHYLmXX5SQm3FyqHO3lEUqcqzSBQAS8gk='; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'none'">
+		<link href="../../_app/immutable/entry/start.CrxXOIow.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CA06b3N0.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BoexGTuq.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/-UyI9lYi.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DU0-CSMq.js" rel="modulepreload">
+		<link href="../../_app/immutable/entry/app.DJy6xJXP.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/Bzak7iHL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CxGIQEBY.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CCLWSJsL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BHKrGLme.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/0.fEMoWqC8.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BYdCyQno.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/D2SUzayu.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DkudlMhm.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/7.BsaBQH0D.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BRv-BOW5.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DPkJUn3h.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CpsGCmd0.js" rel="modulepreload">
+		<!--1mw5or0--><meta name="description" content="A scheduler that checked current load let four jobs onto a Mac that then hit load 44, so I made every job reserve its peak before it starts."/> <link rel="canonical" href="https://unlicensedthought.com/writing/admission-by-reservation-not-instantaneous-load/"/> <meta property="og:title" content="Admission by reservation, not instantaneous load"/> <meta property="og:description" content="A scheduler that checked current load let four jobs onto a Mac that then hit load 44, so I made every job reserve its peak before it starts."/> <meta property="og:url" content="https://unlicensedthought.com/writing/admission-by-reservation-not-instantaneous-load/"/> <meta property="og:type" content="article"/> <meta property="og:site_name" content="Unlicensed Thought"/> <meta property="og:image" content="https://unlicensedthought.com/og.png"/> <meta property="og:image:width" content="1200"/> <meta property="og:image:height" content="630"/> <meta name="twitter:card" content="summary_large_image"/><!----><title>Admission by reservation, not instantaneous load · Unlicensed Thought</title>
+		<link href="../../_app/immutable/assets/0.BkFSFndJ.css" rel="stylesheet">
+		<link href="../../_app/immutable/assets/7.CHqbCehO.css" rel="stylesheet">
+  </head>
+  <body data-sveltekit-preload-data="hover">
+    <div style="display: contents"><!--[--><!--[0--><!--[--><a class="skip" href="#main">Skip to content</a> <header class="top svelte-12qhfyh"><div class="wide bar svelte-12qhfyh"><a class="brand svelte-12qhfyh" href="/" aria-label="Unlicensed Thought, home"><img src="/logo.svg" width="40" height="40" alt="Unlicensed Thought logo" class="logo svelte-byj55g"/><!----> <span class="svelte-12qhfyh">Unlicensed <span class="thought svelte-12qhfyh">Thought</span></span></a> <nav aria-label="Primary" class="svelte-12qhfyh"><!--[--><a href="/start/" class="svelte-12qhfyh">Start here</a><a href="/writing/" aria-current="page" class="svelte-12qhfyh">Writing</a><a href="/portfolio/" class="svelte-12qhfyh">Portfolio</a><a href="/about/" class="svelte-12qhfyh">About</a><!--]--></nav></div></header> <main id="main" class="svelte-12qhfyh"><!--[--><!----> <article class="wrap"><p class="meta"><a href="/writing/">Writing</a></p> <h1>Admission by reservation, not instantaneous load</h1> <p class="meta"><time datetime="2026-11-16">2026-11-16</time><!--[-1--><!--]--> · 6 min read<!--[0-->· scheduling, agents, infrastructure, resource-governance<!--]--></p> <div class="prose svelte-1k78aqt"><!----><p>Let a job in because the machine looks quiet right now and you&#39;ve reserved nothing for what that job does next. That&#39;s how four of my agent jobs got in, and the box they landed on went from a load of 6.2 to 44.</p>
+<p>This post is the fix. Every job reserves its peak footprint before it starts, under one lock. What doesn&#39;t fit waits. The code is public at <a href="https://github.com/unlicensedthought/examples/tree/hee-haw/agent-fleet-scheduler">https://github.com/unlicensedthought/examples/tree/hee-haw/agent-fleet-scheduler</a>. It&#39;s just the admission core, not everything I run, and I&#39;ll say what&#39;s missing at the end.</p>
+<h2>What happened</h2>
+<p>I run coding agents on a few spare machines. A small scheduler picks who gets what, and the check was the obvious one. Look at load. If there&#39;s room, go.</p>
+<p>On 2026-11-16 four jobs were sent to one Mac within 35 seconds. The Mac showed a load of 6.2 on 10 cores when they were admitted. Each job then grew into a dependency install, a compiler run, a dev server and a browser, and the load reached 44. There were 32 agent processes on the box. Then 24 browser crashes followed.</p>
+<p>So what was wrong with the check? Nothing, exactly. When each job asked, the Mac really was at 6.2. A job that&#39;s just starting is quiet, so you get the most truthful-looking number there is, and it tells you nothing about the next ten minutes.</p>
+<p>That same day I&#39;d measured the opposite problem. One machine sat at load about 34 on 10 cores with around 16 agents, and the governor there refused every new spawn, while another machine sat at about 2.4. The governor could say &quot;not here.&quot; It couldn&#39;t say &quot;there.&quot; So I&#39;d built a way to pick a host. I hadn&#39;t built a way to stop one getting oversold.</p>
+<h2>The change</h2>
+<p>Three ideas, all small.</p>
+<p><strong>A class is a peak, not a guess about now.</strong> You declare one per job. <code>light</code> is 1 core and 1 GB. <code>build</code> is 4 cores and 4 GB, for anything that might run a compiler, an install or a test suite. <code>browser</code> is 2 cores and 2 GB plus a single exclusive display token. They&#39;re my guesses. More on that in a minute.</p>
+<p><strong>The budget is capacity minus what isn&#39;t yours.</strong> Cores are the CPU count minus one, minus whatever the processes outside the scheduler are using right now. Memory is RAM minus 10%, minus what the kernel says is in use, less what the job process trees hold. I used the kernel&#39;s figure and not the sum of process sizes, because a loaded model&#39;s wired memory doesn&#39;t show up per process. It&#39;s recomputed on every admission, so if I&#39;m using the box or a local model is loaded, the budget shrinks.</p>
+<p><strong>Admission is a reservation made under a lock.</strong> A job gets in only if every reservation already held, plus your own class, fits the budget. And only if nothing of equal or higher priority is queued ahead of it. The whole read-decide-write happens under one host-wide <code>flock</code>, and that&#39;s what kills the original failure. Two jobs asking in the same second can&#39;t both see the same free cores.</p>
+<p>When a job doesn&#39;t fit, it doesn&#39;t fail. It goes into a file-backed queue, highest priority first, then arrival order. The head of the queue blocks everything behind it, even a small job that would fit. That&#39;s a cost, and I took it on purpose, because without it a stream of small jobs starves the big one forever.</p>
+<p>Two cleanups keep the books honest. I drop a reservation when the holder&#39;s pid is gone, or when no pid appeared within 180 seconds. And a job that can never fit, because it&#39;s bigger than the host or needs a token the host doesn&#39;t have, gets refused up front instead of queued forever.</p>
+<h2>Growth, because the class is a guess</h2>
+<p>A job that declares <code>build</code> and really uses 8 cores is holding half of what it needs. So the scheduler measures each reservation&#39;s process tree on every pass. After 180 seconds, if the measured peak is above the reservation, the reservation is raised to the peak and an <code>over_reservation</code> line is logged. Peaks are kept per class, last 20. Once a host has 3, its default for that class becomes the 80th percentile, never below the base.</p>
+<p>So it learns, slowly. It doesn&#39;t predict. For a job&#39;s first three minutes it&#39;s trusting a number I made up.</p>
+<h2>The measured result, and the part that isn&#39;t</h2>
+<p>Here&#39;s what I measured and what I didn&#39;t.</p>
+<p>The incident numbers are measured. They&#39;re in the tool&#39;s README for 2026-11-16. The fix isn&#39;t measured against a replay of that night. I didn&#39;t rerun four real jobs to see load stay down. What I&#39;ve got is a simulator, and it really is one. Synthetic hosts, synthetic jobs, a model of roughly 250 lines.</p>
+<p>It&#39;s simple. A job ramps up from zero CPU to its true peak across 120 seconds. If a host&#39;s demand climbs past its cores, every job on it slows in proportion. Memory is reserved but not simulated as use. Nothing crashes. So you get overload on paper and nothing on what it breaks.</p>
+<p>I shaped the one-host scenario like the incident. It&#39;s a 10-core host with 2 cores of other work, and four builds arriving at 0, 10, 20 and 35 seconds. Each declares <code>build</code> (4 cores) and actually peaks at 8.</p>
+<table>
+<thead>
+<tr>
+<th>policy</th>
+<th>jobs at once</th>
+<th>peak demand</th>
+<th>seconds over capacity</th>
+<th>makespan</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>admit while load is under 80% of cores</td>
+<td>4</td>
+<td>34.0 cores</td>
+<td>1816</td>
+<td>1877 s</td>
+</tr>
+<tr>
+<td>admit by reservation</td>
+<td>1</td>
+<td>10.0 cores</td>
+<td>0</td>
+<td>2399 s</td>
+</tr>
+</tbody></table>
+<p>The load policy lets all four in, because when each one asks, there&#39;s close to no load yet. Demand reaches 34 cores on a 10-core host and stays past capacity for 1816 of 1877 seconds. That 34 is a coincidence with the other 34 I mentioned, since the simulator isn&#39;t replaying anything.</p>
+<p>Reservation runs one job at a time, raises the first job&#39;s hold to 8 cores once it sees the real use, and never overshoots. The price is wall time. The batch takes 2399 seconds instead of 1877, about 28% longer, and the average job waits 884 seconds to start. Under the load policy the slowdown is hidden, because everything starts at once and crawls.</p>
+<p>A second scenario has three hosts, <code>a</code>, <code>b</code> and <code>c</code>, and 12 mixed jobs. Same pattern. No host goes over capacity under reservation, and the makespan of 1231 seconds against 789, which is 56% longer. Both are single runs of a deterministic simulation. They show the shape of the trade, and you shouldn&#39;t expect those numbers on your machines.</p>
+<p>The tests are the other half. There are 23 test functions in the public repo. The two that matter most race admissions at a host that fits one build, once from goroutines and once from four separate processes. Exactly one gets in. Can the gate actually fail? I checked by removing the <code>flock</code> call. Four of four processes were admitted, and the test went red. I put the lock back.</p>
+<h2>What it doesn&#39;t do</h2>
+<p>It doesn&#39;t prevent overload. It stops you admitting into it. A job that outgrows what it reserved still overloads the host until the scheduler notices, at best 180 seconds in, and then it logs <code>over_budget</code> and admits nothing more. It doesn&#39;t kill a thing.</p>
+<p>The class defaults are my guesses. Until a host has three finished jobs of a class, you&#39;re getting a guess made before the job even runs.</p>
+<p>Reservation is conservative. In the simulator it leaves capacity idle and the batch finishes later. If your jobs rarely grow, you&#39;re paying for safety you don&#39;t need.</p>
+<p>The public repo&#39;s the core and nothing else. One host per store. There&#39;s a <code>Place</code> function that picks among budgets you collect yourself, and no network layer, no remote dispatch and no job launcher. It measures Linux through <code>/proc</code>. It counts cores and memory and nothing else. No disk, no GPU. The tool I run also has a disk budget and a reaper for finished job directories, and I left them out.</p>
+<p>And I still haven&#39;t done the real before-and-after. The honest next step is to replay four real jobs against the reservation path on the machine that melted, and compare the load curve to the one I wrote down that night.</p>
+<p>So if anything you run starts work by checking how busy the box is, feed it a job that ramps up and watch what it lets in. A quiet machine is a fact from the last minute. A reservation is a promise for the next ten.</p>
+<p>The receipt, straight from the simulator&#39;s output. It was 34.0 cores of demand on a 10-core host when admission looked at load, 10.0 when it reserved.</p>
+<!----></div> <!--[-1--><!--]--> <!--[0--><section class="open svelte-1k78aqt" aria-labelledby="open"><h2 id="open" class="svelte-1k78aqt">Still open</h2> <p class="meta">What I said this doesn't do yet and mean to fix or measure. Each one moves to Updates when it's done.</p> <ul class="svelte-1k78aqt"><!--[--><li class="svelte-1k78aqt">Replay four real jobs on the machine that melted and compare the load curve with the one from that night.</li><!--]--></ul></section><!--]--></article><!--]--><!----></main> <footer class="foot svelte-12qhfyh"><div class="wide row svelte-12qhfyh"><span class="meta">© 2026 Adam Scheurer</span> <span class="links svelte-12qhfyh"><a href="https://github.com/unlicensedthought" rel="me">GitHub</a> <a href="https://www.linkedin.com/in/adamscheurer/" rel="me">LinkedIn</a> <a href="/rss.xml">RSS</a></span></div></footer> <button type="button" class="to-top svelte-1w1s78c" aria-label="Back to top" title="Back to top" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><!----><!--]--><!--]--> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_1j9tjzz = {
+						base: new URL("../..", location).pathname.slice(0, -1)
+					};
+
+					const element = document.currentScript.parentElement;
+
+					Promise.all([
+						import("../../_app/immutable/entry/start.CrxXOIow.js"),
+						import("../../_app/immutable/entry/app.DJy6xJXP.js")
+					]).then(([kit, app]) => {
+						kit.start(app, element, {
+							node_ids: [0, 7],
+							data: [null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+  </body>
+</html>

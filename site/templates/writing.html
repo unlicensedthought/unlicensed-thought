@@ -1,0 +1,43 @@
+{{define "content"}}
+<section class="wrap">
+  <h1>Writing</h1>
+  <p class="lede">What I built, what broke, and the numbers, dated by when I found it. New pieces also go out by <a href="/rss.xml">RSS</a>. New here? <a href="/start/">Start here</a>.</p>
+  {{- if .Data.Posts}}
+  <div class="controls" data-writing-controls>
+    <div class="chips" role="group" aria-label="Topic">
+      <button type="button" aria-pressed="true" data-topic="">All</button>
+      {{- range .Data.Topics}}
+      <button type="button" aria-pressed="false" data-topic="{{.}}">{{.}}</button>
+      {{- end}}
+    </div>
+    <button type="button" class="order" data-order>Newest first</button>
+  </div>
+  <p class="meta" aria-live="polite" data-count>{{len .Data.Posts}} of {{len .Data.Posts}}</p>
+  <ol class="list" data-writing-list>
+    {{- range .Data.Posts}}
+    <li data-topic="{{index $.Data.TopicOf .Slug}}">
+      <a class="t" href="/writing/{{.Slug}}/">{{.Title}}</a>
+      <p>{{.Summary}}</p>
+      <p class="meta"><time datetime="{{.Date}}">{{.Date}}</time> · {{.Minutes}} min read{{if .Draft}} · <strong>draft</strong>{{end}}</p>
+    </li>
+    {{- end}}
+  </ol>
+  {{- else}}
+  <p class="meta">Nothing published yet. The first write-ups are on the way.</p>
+  {{- end}}
+</section>
+{{end}}
+{{define "css"}}
+  .lede { color: var(--ut-text-secondary); }
+  .controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--ut-space-3); margin-top: var(--ut-space-5); }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--ut-space-2); }
+  .controls button { font: inherit; font-size: 0.9rem; color: var(--ut-text-secondary); background: none; border: 1px solid var(--ut-border); border-radius: 999px; padding: 0.3rem 0.85rem; min-height: var(--ut-target); cursor: pointer; }
+  .controls button:hover { color: var(--ut-text-body); background: var(--ut-accent-soft); }
+  .controls button:focus-visible { outline: 2px solid var(--ut-accent); outline-offset: 2px; }
+  .chips button[aria-pressed='true'] { color: var(--ut-accent); border-color: var(--ut-accent); }
+  .list { list-style: none; padding: 0; }
+  .list li { border-top: 1px solid var(--ut-border); padding-block: var(--ut-space-4); }
+  .list li[hidden] { display: none; }
+  .t { font-family: var(--ut-font-display); font-size: 1.3rem; }
+  .list p { margin: var(--ut-space-1) 0 0; }
+{{end}}

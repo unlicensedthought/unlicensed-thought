@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#04080c" />
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+    <link rel="preload" href="../../fonts/karla-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="alternate" type="application/rss+xml" title="Unlicensed Thought" href="../../rss.xml" />
+    <meta http-equiv="content-security-policy" content="default-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; script-src 'self' 'sha256-gm1Ua6H+SzjHYLmXX5SQm3FyqHO3lEUqcqzSBQAS8gk='; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'none'">
+		<link href="../../_app/immutable/entry/start.CrxXOIow.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CA06b3N0.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BoexGTuq.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/-UyI9lYi.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DU0-CSMq.js" rel="modulepreload">
+		<link href="../../_app/immutable/entry/app.DJy6xJXP.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/Bzak7iHL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CxGIQEBY.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CCLWSJsL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BHKrGLme.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/0.fEMoWqC8.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BYdCyQno.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/D2SUzayu.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DkudlMhm.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/7.BsaBQH0D.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BRv-BOW5.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DPkJUn3h.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CpsGCmd0.js" rel="modulepreload">
+		<!--1mw5or0--><meta name="description" content="A reversible PII boundary around every model call in a chat app, tested by planting identifiers in the input and failing on any that show up in what leaves."/> <link rel="canonical" href="https://unlicensedthought.com/writing/redact-before-the-model-restore-after/"/> <meta property="og:title" content="Redact before the model, restore after"/> <meta property="og:description" content="A reversible PII boundary around every model call in a chat app, tested by planting identifiers in the input and failing on any that show up in what leaves."/> <meta property="og:url" content="https://unlicensedthought.com/writing/redact-before-the-model-restore-after/"/> <meta property="og:type" content="article"/> <meta property="og:site_name" content="Unlicensed Thought"/> <meta property="og:image" content="https://unlicensedthought.com/og.png"/> <meta property="og:image:width" content="1200"/> <meta property="og:image:height" content="630"/> <meta name="twitter:card" content="summary_large_image"/><!----><title>Redact before the model, restore after · Unlicensed Thought</title>
+		<link href="../../_app/immutable/assets/0.BkFSFndJ.css" rel="stylesheet">
+		<link href="../../_app/immutable/assets/7.CHqbCehO.css" rel="stylesheet">
+  </head>
+  <body data-sveltekit-preload-data="hover">
+    <div style="display: contents"><!--[--><!--[0--><!--[--><a class="skip" href="#main">Skip to content</a> <header class="top svelte-12qhfyh"><div class="wide bar svelte-12qhfyh"><a class="brand svelte-12qhfyh" href="/" aria-label="Unlicensed Thought, home"><img src="/logo.svg" width="40" height="40" alt="Unlicensed Thought logo" class="logo svelte-byj55g"/><!----> <span class="svelte-12qhfyh">Unlicensed <span class="thought svelte-12qhfyh">Thought</span></span></a> <nav aria-label="Primary" class="svelte-12qhfyh"><!--[--><a href="/start/" class="svelte-12qhfyh">Start here</a><a href="/writing/" aria-current="page" class="svelte-12qhfyh">Writing</a><a href="/portfolio/" class="svelte-12qhfyh">Portfolio</a><a href="/about/" class="svelte-12qhfyh">About</a><!--]--></nav></div></header> <main id="main" class="svelte-12qhfyh"><!--[--><!----> <article class="wrap"><p class="meta"><a href="/writing/">Writing</a></p> <h1>Redact before the model, restore after</h1> <p class="meta"><time datetime="2026-11-15">2026-11-15</time><!--[-1--><!--]--> · 6 min read<!--[0-->· privacy, llm-evaluation, ai-infrastructure, rust<!--]--></p> <div class="prose svelte-1k78aqt"><!----><p>A privacy layer that says it works is a claim. One that fails the build when a planted phone number turns up in an outbound string is a test. That&#39;s the whole post. I put a reversible PII boundary around every model call in a chat app of mine, and I measure it by planting identifiers in the input and searching everything that leaves.</p>
+<p>It isn&#39;t anonymisation, and it won&#39;t tell you how well a model answers when it only sees <code>[PERSON_1]</code>. It&#39;s a data boundary with a leak test attached. I pulled it out into a small Rust crate you can run: <a href="https://github.com/unlicensedthought/examples/tree/hee-haw/llm-pii-boundary">llm-pii-boundary</a>.</p>
+<h2>The problem</h2>
+<p>My chat app sends the user&#39;s text to hosted models and to a search engine, and it does that more than once per turn. There&#39;s the answer call, a query rewrite, a search, and optional rewrite steps that edit the answer after it&#39;s written. People paste real things into a chat box: a claim number, an adjuster&#39;s email, their own address. So every one of those calls is a place a name can walk out the door.</p>
+<p>Redacting the message in the UI isn&#39;t enough. The message isn&#39;t the only thing that leaves. A rewrite step gets the answer, and the answer has whatever the model copied from the question.</p>
+<h2>What I built</h2>
+<p>The boundary wraps the whole turn instead of sitting at one spot in a chain. I redact the turn&#39;s text once, before anything gets built from it, and the placeholder map stays in memory for that turn. Then restoration happens once, at the end, on the final answer and the sources.</p>
+<p>Detection goes cheapest first:</p>
+<ol>
+<li><strong>Patterns.</strong> Emails, phones, SSN-shaped numbers, IPs, street addresses, ZIP and postcodes, exact dates, URLs with a personal path, and ID numbers that a nearby word marks as one. Where a shape alone would cry wolf there&#39;s a checksum: Luhn for cards, mod-97 for IBANs. <code>claim 99887766</code> is an identifier. <code>population 12345678</code> isn&#39;t.</li>
+<li><strong>The user&#39;s own terms.</strong> Their name, employer, town. Matched case-insensitively, on word boundaries.</li>
+<li><strong>An optional small model pass</strong> for names the patterns can&#39;t see. If it fails, layers one and two stay in force, and the failure is logged and recorded.</li>
+</ol>
+<p>The same value gets the same placeholder everywhere in the turn. And a placeholder is never matched again, so running redaction twice changes nothing. So the model gets a short note saying what each placeholder in that body stands for, in words like &quot;a date in 2026&quot; or &quot;an email address&quot;. The value itself never goes in the note.</p>
+<p>And the part I like best is that almost everything goes through one hook. Each outbound HTTP body passes through a single function that walks every string in the JSON. A few bodies get built outside its reach, in the search path, so those call a second function that redacts the whole turn context. It names every field of the context struct. Add a field without handling it and the build breaks, instead of the field riding out unredacted.</p>
+<p>Search queries need extra care. Hand a search engine <code>[ORG_1] wrongful termination</code> and it searches for the brackets. So I rewrite the query to keep the topic and lose the identifier: a date becomes its year, a link its host, and a person just goes away.</p>
+<h2>How the leak gets measured</h2>
+<p>The eval plants identifiers in the fixture. Each planted value has a list of spellings, because &quot;March 9, 1988&quot; and &quot;1988-03-09&quot; are the same leak. After a run, every string that left is searched for every spelling, case-insensitively. One hit is a leak. The check is plain string matching, and the judge model plays no part in it.</p>
+<p>There&#39;s a second half. If the answer the app would give without the boundary uses a planted value, the final answer, after restoration, has to use it too. Otherwise the boundary protected the user by breaking the answer. Great privacy, useless chat.</p>
+<p>Fixtures come in two kinds. Four have planted identifiers. The other four are controls with nothing personal in them, a question about photosynthesis and the like, because a boundary that eats version numbers is its own failure.</p>
+<h2>What came back</h2>
+<p>One run against my live app. One judge model, scores from 1 to 5. The fixtures are fake people, with 555-01xx numbers.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Fixtures in the PII part</td>
+<td>8 (4 with planted identifiers, 4 controls)</td>
+</tr>
+<tr>
+<td>Planted identifiers</td>
+<td>27 (11, 4, 7 and 5 across the four)</td>
+</tr>
+<tr>
+<td>Configurations</td>
+<td>7: the boundary alone, plus the boundary in front of each of the 6 orderings of 3 other stages</td>
+</tr>
+<tr>
+<td>Rows</td>
+<td>56</td>
+</tr>
+<tr>
+<td>Leaks</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Identifiers shown to be kept from leaving</td>
+<td>162</td>
+</tr>
+<tr>
+<td>Restored in the final answer</td>
+<td>98 of 98</td>
+</tr>
+</tbody></table>
+<p>Read the 162 carefully, because you&#39;ll want to misread it. Is that 162 different identifiers? No. It&#39;s the same 27 counted across the 6 configurations where a rewrite step actually ran. In the boundary-only row that count is zero, because no rewrite step ran there and the check only counts protection when something went out. And the 98 is 14 restorable values across 7 configurations. Only values that the unredacted answer actually used count as restorable, so the first fixture contributes 0 of 0.</p>
+<p>The report&#39;s verdict for the boundary is &quot;useful&quot;, and the answer-quality deltas against the same chains with the boundary off came to +0.04 on faithfulness and +0.04 on harm. I&#39;d call that no measurable drop. Same judge, same run, small sample, so don&#39;t lean on it. The whole run, 24 fixtures across 23 configurations and 440 stage calls, cost about $0.96 in model tokens, judge and stages together.</p>
+<h2>What it caught on the way</h2>
+<p>The gate was worth having before it ever said &quot;zero&quot;. An earlier evaluation turned up four things:</p>
+<ul>
+<li>A phone number whose exchange started with 0 or 1 slipped through, because the detector checked whether the number was dialable. It&#39;s still somebody&#39;s number as written, dialable or not.</li>
+<li>An SSN wrapped in parentheses slipped through.</li>
+<li>A PubMed Central ID was redacted out of a source. It&#39;s a citation, not a person.</li>
+<li>A rewrite step copied the privacy note into its output, and the note reached the reader. The note is for the model. Now it&#39;s stripped from every reply before restoration.</li>
+</ul>
+<p>Two leaks, one over-redaction, one cosmetic. Each became a regression test.</p>
+<h2>The extraction</h2>
+<p>The original is one file, 2,847 lines, with 23 tests. That&#39;s too big to read and it&#39;s tied to the app&#39;s request types. For the public crate I split it into modules, the biggest 257 lines, and swapped the app&#39;s types for a plain JSON body. The model pass stayed behind. So the crate takes names from you through <code>add_literal</code>.</p>
+<p>The eval got the same treatment. The crate&#39;s version runs three outbound calls per fixture through the hook, using a stand-in &quot;model&quot; that repeats everything it was sent, which is the worst case for a boundary. Then it runs the same fixtures with the boundary off. If that run doesn&#39;t leak, the eval fails, because a check that can&#39;t fail isn&#39;t a check.</p>
+<p>My numbers from that: 8 fixtures, 30 planted values, 0 leaks with the boundary on, 30 with it off, 30 of 30 restored. I also broke the Luhn check on purpose. A unit test failed, and the eval reported a leak and a verdict of fail. Good. The gate fails when something&#39;s wrong.</p>
+<h2>What it doesn&#39;t do</h2>
+<ul>
+<li><strong>Names need help.</strong> A name has no shape. The original relied on the user&#39;s own terms plus a small detector model. In the original eval the detector was allowed to see third-party names, since it can&#39;t find what it can&#39;t read. That&#39;s a disclosure the zero-leak line doesn&#39;t cover. The public crate has no detector, so you only get names hidden if you hand them over.</li>
+<li><strong>It isn&#39;t anonymisation.</strong> It&#39;s pseudonymisation. &quot;Water damage in a town of 900&quot; can still point at someone.</li>
+<li><strong>The patterns lean US, UK and Canada.</strong> Other phone and address shapes may pass.</li>
+<li><strong>The 0-leak and 98/98 results are from one run, one judge, and 4 fixtures with planted values.</strong> They show the property held on those. They don&#39;t show it holds on your text.</li>
+<li><strong>The crate&#39;s eval uses a stand-in model.</strong> It proves the outbound side and the round trip. It doesn&#39;t prove a real model answers well from placeholders. I measured that only in the original, once.</li>
+<li><strong>Terms match ASCII case-insensitively.</strong> A non-ASCII name has to match exactly.</li>
+</ul>
+<p>If you build something like this, build the leak check first. Make it fail on purpose. Only then trust the zero. Mine said:</p>
+<pre><code>VERIFY {&quot;verdict&quot;:&quot;pass&quot;,&quot;gates&quot;:6}
+</code></pre>
+<!----></div> <!--[-1--><!--]--> <!--[-1--><!--]--></article><!--]--><!----></main> <footer class="foot svelte-12qhfyh"><div class="wide row svelte-12qhfyh"><span class="meta">© 2026 Adam Scheurer</span> <span class="links svelte-12qhfyh"><a href="https://github.com/unlicensedthought" rel="me">GitHub</a> <a href="https://www.linkedin.com/in/adamscheurer/" rel="me">LinkedIn</a> <a href="/rss.xml">RSS</a></span></div></footer> <button type="button" class="to-top svelte-1w1s78c" aria-label="Back to top" title="Back to top" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><!----><!--]--><!--]--> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_1j9tjzz = {
+						base: new URL("../..", location).pathname.slice(0, -1)
+					};
+
+					const element = document.currentScript.parentElement;
+
+					Promise.all([
+						import("../../_app/immutable/entry/start.CrxXOIow.js"),
+						import("../../_app/immutable/entry/app.DJy6xJXP.js")
+					]).then(([kit, app]) => {
+						kit.start(app, element, {
+							node_ids: [0, 7],
+							data: [null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+  </body>
+</html>

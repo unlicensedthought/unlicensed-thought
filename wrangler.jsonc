@@ -1,7 +1,8 @@
 {
   "name": "unlicensed-thought",
+  "main": "src/worker.ts",
   "compatibility_date": "2026-11-01",
-  "assets": { "directory": "./build", "not_found_handling": "404-page", "html_handling": "auto-trailing-slash" },
+  "assets": { "directory": "./build", "binding": "ASSETS", "not_found_handling": "404-page", "html_handling": "auto-trailing-slash" },
   "routes": [{ "pattern": "unlicensedthought.com", "custom_domain": true }],
   "workers_dev": false
 }

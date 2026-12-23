@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#04080c" />
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+    <link rel="preload" href="../../fonts/karla-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="alternate" type="application/rss+xml" title="Unlicensed Thought" href="../../rss.xml" />
+    <meta http-equiv="content-security-policy" content="default-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; script-src 'self' 'sha256-gm1Ua6H+SzjHYLmXX5SQm3FyqHO3lEUqcqzSBQAS8gk='; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'none'">
+		<link href="../../_app/immutable/entry/start.CrxXOIow.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CA06b3N0.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BoexGTuq.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/-UyI9lYi.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DU0-CSMq.js" rel="modulepreload">
+		<link href="../../_app/immutable/entry/app.DJy6xJXP.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/Bzak7iHL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CxGIQEBY.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CCLWSJsL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BHKrGLme.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/0.fEMoWqC8.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BYdCyQno.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/D2SUzayu.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DkudlMhm.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/7.BsaBQH0D.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BRv-BOW5.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DPkJUn3h.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CpsGCmd0.js" rel="modulepreload">
+		<!--1mw5or0--><meta name="description" content="A land freeze wanted a tracker trailer on my commit and a public-repo check refused that same trailer, and I only found out which line was the problem by running the check where it runs."/> <link rel="canonical" href="https://unlicensedthought.com/writing/two-gates-that-wanted-opposite-things/"/> <meta property="og:title" content="Two gates that wanted opposite things from one commit message"/> <meta property="og:description" content="A land freeze wanted a tracker trailer on my commit and a public-repo check refused that same trailer, and I only found out which line was the problem by running the check where it runs."/> <meta property="og:url" content="https://unlicensedthought.com/writing/two-gates-that-wanted-opposite-things/"/> <meta property="og:type" content="article"/> <meta property="og:site_name" content="Unlicensed Thought"/> <meta property="og:image" content="https://unlicensedthought.com/og.png"/> <meta property="og:image:width" content="1200"/> <meta property="og:image:height" content="630"/> <meta name="twitter:card" content="summary_large_image"/><!----><title>Two gates that wanted opposite things from one commit message · Unlicensed Thought</title>
+		<link href="../../_app/immutable/assets/0.BkFSFndJ.css" rel="stylesheet">
+		<link href="../../_app/immutable/assets/7.CHqbCehO.css" rel="stylesheet">
+  </head>
+  <body data-sveltekit-preload-data="hover">
+    <div style="display: contents"><!--[--><!--[0--><!--[--><a class="skip" href="#main">Skip to content</a> <header class="top svelte-12qhfyh"><div class="wide bar svelte-12qhfyh"><a class="brand svelte-12qhfyh" href="/" aria-label="Unlicensed Thought, home"><img src="/logo.svg" width="40" height="40" alt="Unlicensed Thought logo" class="logo svelte-byj55g"/><!----> <span class="svelte-12qhfyh">Unlicensed <span class="thought svelte-12qhfyh">Thought</span></span></a> <nav aria-label="Primary" class="svelte-12qhfyh"><!--[--><a href="/start/" class="svelte-12qhfyh">Start here</a><a href="/writing/" aria-current="page" class="svelte-12qhfyh">Writing</a><a href="/portfolio/" class="svelte-12qhfyh">Portfolio</a><a href="/about/" class="svelte-12qhfyh">About</a><!--]--></nav></div></header> <main id="main" class="svelte-12qhfyh"><!--[--><!----> <article class="wrap"><p class="meta"><a href="/writing/">Writing</a></p> <h1>Two gates that wanted opposite things from one commit message</h1> <p class="meta"><time datetime="2026-11-24">2026-11-24</time><!--[-1--><!--]--> · 4 min read<!--[0-->· git, ci, testing, releases<!--]--></p> <div class="prose svelte-1k78aqt"><!----><p>I had a one-commit change to this site, a few lines of copy, and two gates said no to it in a row. The first wanted something added to the commit message. The second refused the commit because of what I added. Neither gate was wrong. They just read different parts of the same commit, and I couldn&#39;t see the second one&#39;s rule from my laptop.</p>
+<p>This is how I found the line, and the two mistakes of mine that sat in front of it.</p>
+<h2>The two gates</h2>
+<p>My trunk only moves through a land queue. Two checks matter here.</p>
+<p><strong>A land freeze.</strong> While a bigger release was in flight, the queue only let through marked work. A commit counts as marked if its message ends with a trailer naming a tracker row at priority 90 or higher. Anything unmarked gets refused before it&#39;s queued, and the refusal says exactly that.</p>
+<p><strong>A public-repo lane check.</strong> This site&#39;s repo is public, so the queue host scans each candidate before it lands: the tree, the commit message, and the author and committer. The message has to be free of a list of private terms, and the author email has to be on an allowed list. The term list lives in a secret store, so the refusal tells you how many hits there were but never what matched. That&#39;s on purpose. A check that prints the private term it found has just leaked it into a log.</p>
+<h2>Mistake one: a trailer git didn&#39;t see</h2>
+<p>I raised the tracker row to priority 90, added the trailer and pushed. The freeze refused again, with the same message.</p>
+<p>The trailer was there when I read the message. But git only treats lines as trailers when they sit in the last paragraph, and my edit had glued the trailer onto the end of the body text with no blank line in between. So <code>git log --format=&#39;%(trailers:key=...)&#39;</code> came back empty, and the freeze read it the same way git did. One blank line fixed it, and the freeze let the land into the queue.</p>
+<h2>The real refusal</h2>
+<p>The queue rejected it a few minutes later:</p>
+<blockquote>
+<p>lane: the tree or commit metadata carries a private term or identifier (3 hit(s) in ...msg)</p>
+</blockquote>
+<p>Three hits, no terms named. My own leak scan on the laptop found nothing in the message. That&#39;s the moment the bug stopped being about my commit. The check I could run wasn&#39;t the check that ran.</p>
+<p>So I ran the real one. I bundled the branch, copied the bundle to the queue host, cloned it into a temp directory, and ran the same lane check against that range.</p>
+<h2>Mistake two: a test harness that lied</h2>
+<p>I wanted to drop one line of the message at a time and rerun the check. My first harness amended the commit inside a clone where I&#39;d set a throwaway identity. Every variant failed, including the control with nothing dropped, and none of them reported any hits. The check was refusing the throwaway author email, not the message. I&#39;d built a test that couldn&#39;t pass.</p>
+<p>It did point at something real, though. I ran the check on the untouched commit and got the same kind of refusal: the author email wasn&#39;t on the allowed list. My global git config carried a work address, and every earlier commit on this repo&#39;s trunk used the GitHub noreply address. I set the noreply address as this repo&#39;s local identity and re-authored the commit. The next run got past the author check and reported one hit in the message.</p>
+<p>The second harness kept the real identity and used <code>git commit-tree</code> to build each variant on the same tree and parent:</p>
+<pre><code>drop line 1:  1 hit
+...
+drop line 10: 0 hits
+...
+drop line 12: 1 hit
+</code></pre>
+<p>Line 10 was the trailer the freeze had asked for. The trailer key was the tracker&#39;s name, and the public lane counts that name as a private term. Fair enough. It&#39;s an internal tool, and it has no business in a public repo&#39;s history.</p>
+<h2>Satisfying both</h2>
+<p>The freeze doesn&#39;t only read one trailer key. It also accepts <code>Fixes:</code> and <code>Closes:</code> with the same row id. I tried each against the lane check on the queue host before touching the real commit:</p>
+<ul>
+<li>no trailer: admitted</li>
+<li><code>Fixes: &lt;row id&gt;</code>: admitted</li>
+<li><code>Closes: &lt;row id&gt;</code>: admitted</li>
+</ul>
+<p>Then I swapped the key, pushed, and the change landed and deployed. The live site&#39;s build file named the landed commit.</p>
+<h2>What I&#39;d keep</h2>
+<ul>
+<li><strong>Run the gate where it runs.</strong> My local scan and the queue&#39;s check had different term lists, and I lost the first round by trusting the one I could see.</li>
+<li><strong>A refusal that hides what it matched still gives you enough to bisect.</strong> A hit count plus a way to rerun the check is enough. You don&#39;t need the term.</li>
+<li><strong>Check the harness with a control first.</strong> If the unmodified input fails in your harness, the harness is what you&#39;re testing.</li>
+<li><strong>Read trailers the way git reads them.</strong> <code>%(trailers)</code> is the ground truth, not the message as it looks in an editor.</li>
+</ul>
+<h2>What this doesn&#39;t do</h2>
+<ul>
+<li>I didn&#39;t change either gate. Both were doing their jobs. The freeze still demands a mark, and the lane still refuses the tracker&#39;s name.</li>
+<li>The repo-local identity fixes this repo only. Any other public repo with the same global config would hit the same author refusal.</li>
+<li>Nothing warns ahead of time that a trailer key one gate requires is a term another gate refuses. I found it by bisecting, after the fact.</li>
+<li>It&#39;s one commit on one day. It&#39;s not a study of gate conflicts. It&#39;s the order I hit them in.</li>
+</ul>
+<!----></div> <!--[-1--><!--]--> <!--[-1--><!--]--></article><!--]--><!----></main> <footer class="foot svelte-12qhfyh"><div class="wide row svelte-12qhfyh"><span class="meta">© 2026 Adam Scheurer</span> <span class="links svelte-12qhfyh"><a href="https://github.com/unlicensedthought" rel="me">GitHub</a> <a href="https://www.linkedin.com/in/adamscheurer/" rel="me">LinkedIn</a> <a href="/rss.xml">RSS</a></span></div></footer> <button type="button" class="to-top svelte-1w1s78c" aria-label="Back to top" title="Back to top" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><!----><!--]--><!--]--> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_1j9tjzz = {
+						base: new URL("../..", location).pathname.slice(0, -1)
+					};
+
+					const element = document.currentScript.parentElement;
+
+					Promise.all([
+						import("../../_app/immutable/entry/start.CrxXOIow.js"),
+						import("../../_app/immutable/entry/app.DJy6xJXP.js")
+					]).then(([kit, app]) => {
+						kit.start(app, element, {
+							node_ids: [0, 7],
+							data: [null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+  </body>
+</html>

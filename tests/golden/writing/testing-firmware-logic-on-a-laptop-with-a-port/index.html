@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#04080c" />
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+    <link rel="preload" href="../../fonts/karla-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="alternate" type="application/rss+xml" title="Unlicensed Thought" href="../../rss.xml" />
+    <meta http-equiv="content-security-policy" content="default-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; script-src 'self' 'sha256-gm1Ua6H+SzjHYLmXX5SQm3FyqHO3lEUqcqzSBQAS8gk='; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'none'">
+		<link href="../../_app/immutable/entry/start.CrxXOIow.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CA06b3N0.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BoexGTuq.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/-UyI9lYi.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DU0-CSMq.js" rel="modulepreload">
+		<link href="../../_app/immutable/entry/app.DJy6xJXP.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/Bzak7iHL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CxGIQEBY.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CCLWSJsL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BHKrGLme.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/0.fEMoWqC8.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BYdCyQno.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/D2SUzayu.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DkudlMhm.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/7.BsaBQH0D.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BRv-BOW5.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DPkJUn3h.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CpsGCmd0.js" rel="modulepreload">
+		<!--1mw5or0--><meta name="description" content="I put the timing, retry and sequence logic of a two-board hobby project behind a three-method interface, so most of it runs and breaks on my laptop instead of on a board."/> <link rel="canonical" href="https://unlicensedthought.com/writing/testing-firmware-logic-on-a-laptop-with-a-port/"/> <meta property="og:title" content="Testing firmware logic on a laptop with a port"/> <meta property="og:description" content="I put the timing, retry and sequence logic of a two-board hobby project behind a three-method interface, so most of it runs and breaks on my laptop instead of on a board."/> <meta property="og:url" content="https://unlicensedthought.com/writing/testing-firmware-logic-on-a-laptop-with-a-port/"/> <meta property="og:type" content="article"/> <meta property="og:site_name" content="Unlicensed Thought"/> <meta property="og:image" content="https://unlicensedthought.com/og.png"/> <meta property="og:image:width" content="1200"/> <meta property="og:image:height" content="630"/> <meta name="twitter:card" content="summary_large_image"/><!----><title>Testing firmware logic on a laptop with a port · Unlicensed Thought</title>
+		<link href="../../_app/immutable/assets/0.BkFSFndJ.css" rel="stylesheet">
+		<link href="../../_app/immutable/assets/7.CHqbCehO.css" rel="stylesheet">
+  </head>
+  <body data-sveltekit-preload-data="hover">
+    <div style="display: contents"><!--[--><!--[0--><!--[--><a class="skip" href="#main">Skip to content</a> <header class="top svelte-12qhfyh"><div class="wide bar svelte-12qhfyh"><a class="brand svelte-12qhfyh" href="/" aria-label="Unlicensed Thought, home"><img src="/logo.svg" width="40" height="40" alt="Unlicensed Thought logo" class="logo svelte-byj55g"/><!----> <span class="svelte-12qhfyh">Unlicensed <span class="thought svelte-12qhfyh">Thought</span></span></a> <nav aria-label="Primary" class="svelte-12qhfyh"><!--[--><a href="/start/" class="svelte-12qhfyh">Start here</a><a href="/writing/" aria-current="page" class="svelte-12qhfyh">Writing</a><a href="/portfolio/" class="svelte-12qhfyh">Portfolio</a><a href="/about/" class="svelte-12qhfyh">About</a><!--]--></nav></div></header> <main id="main" class="svelte-12qhfyh"><!--[--><!----> <article class="wrap"><p class="meta"><a href="/writing/">Writing</a></p> <h1>Testing firmware logic on a laptop with a port</h1> <p class="meta"><time datetime="2026-06-07">2026-06-07</time><!--[-1--><!--]--> · 6 min read<!--[0-->· firmware, testing, embedded, esp32<!--]--></p> <div class="prose svelte-1k78aqt"><!----><p>In my experience a lot of firmware bugs are logic bugs, not hardware ones. So put the logic behind a port, test it on your laptop, and keep the board for the parts only the board can break.</p>
+<p>I&#39;ll show what that looks like in a hobby project of mine, and I&#39;ll be straight about where it stops. The code is at <a href="https://github.com/unlicensedthought/examples/tree/hee-haw/embedded-port-testing-example">github.com/unlicensedthought/examples/tree/hee-haw/embedded-port-testing-example</a>. It&#39;s a trimmed copy, built to read, not a mature test suite.</p>
+<h2>The project</h2>
+<p>It&#39;s called Pale Pestis. Two wristbands, each with a pair of vibration motors driven together, buzz in alternation: left, then right, then left. Each one is a Seeed XIAO ESP32-S3, and they talk over ESP-NOW. The default pattern is a 1000 ms cycle with 300 ms on per band, and a 50 ms guard gap so the two never buzz at once.</p>
+<p>That sounds like nothing, right? It isn&#39;t. Two boards with two crystals that drift. A radio that drops packets. A button on either wrist. A master that can reboot while the slave keeps buzzing. Every one of those is a state machine problem, and none of them needs a motor to test.</p>
+<h2>The problem</h2>
+<p>If your logic calls <code>millis()</code>, <code>esp_now_send()</code> and <code>digitalWrite()</code> directly, you can only test it one way. Flash a board, wave your arm, watch what happens. That&#39;s slow, it isn&#39;t repeatable, and it can&#39;t produce &quot;the radio dropped 30% of packets for five seconds.&quot;</p>
+<p>So I did what the original firmware&#39;s header comment calls ports-and-adapters (in <code>band_io.h</code> of the original firmware). The core needs three things from the world:</p>
+<pre><code class="language-cpp">struct BandIO {
+  virtual uint32_t now() = 0;           // monotonic milliseconds
+  virtual void send(const Msg&amp; m) = 0;  // transmit to the peer
+  virtual void motor(bool on) = 0;      // drive the motor
+};
+</code></pre>
+<p>That&#39;s the core of the port. The original adds optional extras such as logging and a PWM amplitude path, and the example keeps just these three. The master and slave state machines take a <code>BandIO&amp;</code> and touch nothing else. On the board, a thin adapter maps those to <code>millis</code>, <code>esp_now_send</code> and a GPIO pin. On the host, the adapter is a virtual clock, a radio I can make lossy, and a motor that just records on or off.</p>
+<p>Same core. Different adapter.</p>
+<h2>What I got to test</h2>
+<p>Here&#39;s the list of things I can now check without a board, each one a real bug class:</p>
+<ul>
+<li><strong>Alternation.</strong> The timing predicates are pure integer math. The slot for the master is <code>[0, 300)</code> and for the slave <code>[350, 650)</code>. A test walks three cycles, a millisecond at a time, and checks each motor matches its slot predicate exactly, so the two are never on together.</li>
+<li><strong>Sequence numbers.</strong> The slave must accept a newer command and reject garbage. A plain <code>incoming &gt;= current</code> has two traps: one corrupt huge value wedges the link forever, and a rebooted master restarts at a low number the slave thinks is stale (the comment in <code>seq.h</code>). The fix is a signed delta bounded at 4096. It&#39;s a few lines, and it&#39;s the kind of thing you get wrong exactly once, on the bench, at midnight.</li>
+<li><strong>Retries and fail-safes.</strong> If the slave never ACKs, the master retries five times at 40 ms and then forces both bands off. If the slave hears nothing for 5 seconds, it turns itself off.</li>
+<li><strong>Master reboot.</strong> A new session id makes the slave adopt the master&#39;s state even when the sequence number went backwards.</li>
+<li><strong>Clock drift.</strong> Give the slave&#39;s clock a 50 ppm skew and run 46 simulated minutes.</li>
+</ul>
+<p>The real project&#39;s own sim file has 22 scenarios (counted in <code>sim/sim.cpp</code>). The example repo keeps eight of them.</p>
+<h2>The numbers</h2>
+<p>Here&#39;s what I measured, all by running the code, not by reading a README.</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Original unit test file, <code>test/logic_test.cpp</code></td>
+<td>215 <code>CHECK(</code> lines, 238 <code>ok</code> lines printed, 0 FAIL when I ran it</td>
+</tr>
+<tr>
+<td>Original sim</td>
+<td>22 scenarios, all pass</td>
+</tr>
+<tr>
+<td>Example repo, unit tests</td>
+<td>42 checks, pass</td>
+</tr>
+<tr>
+<td>Example repo, sim scenarios</td>
+<td>21 checks across 8 scenarios, pass</td>
+</tr>
+<tr>
+<td>Example repo, <code>scripts/verify.sh</code></td>
+<td>9 gates, last line <code>VERIFY {&quot;verdict&quot;:&quot;pass&quot;,&quot;gates&quot;:9}</code></td>
+</tr>
+</tbody></table>
+<p>The 215 versus 238 gap is probably checks that sit in loops and print more than once; I didn&#39;t trace every line. I&#39;m giving you both so you don&#39;t have to wonder.</p>
+<p>A passing test proves less than people think. So I broke the code on purpose, twice, and made <code>verify.sh</code> demand that the tests fail.</p>
+<p>Swap in the naive <code>incoming &gt;= current</code> for the sequence check, and 9 unit checks go red. Push the drift-sync interval from 15 minutes to 100 minutes, so it never fires inside the 46-minute run, and the sim reports 74,907 ms with both motors on at once. That&#39;s about 2.7% of the run. The 50 ms guard alone can&#39;t cover 46 minutes of 50 ppm drift. The guard and the periodic sync have to work together, and the sim comment in the original says exactly that (in <code>sim/sim.cpp</code> of the original). I only believed it after I saw the overlap number.</p>
+<h2>A mistake of mine</h2>
+<p>My first alternation test failed. I&#39;d asserted the slave&#39;s motor matched the predicate at the master&#39;s clock position, exactly.</p>
+<p>It doesn&#39;t. The master stamps its cycle position into a message, the radio carries it, and the slave aligns to a position that&#39;s already one tick old. So the slave runs one radio latency late, always. In the sim that&#39;s 1 ms, and it quietly eats 1 ms of the 50 ms guard.</p>
+<p>The test was wrong and the model was right. I fixed the test to expect the lag, and left a comment saying why. But note what that means on a real board: I haven&#39;t measured actual ESP-NOW latency, so I don&#39;t know how much guard it uses up. The sim found the question. It can&#39;t answer it.</p>
+<h2>One more guard, at compile time</h2>
+<p>The hardcoded peer addresses are the other classic way to ship a dead radio. Each band needs the other&#39;s MAC address, and the code carries a placeholder until you paste the real one. <code>mac_guard.h</code> is a <code>static_assert</code>: leave the placeholder in and the build stops with a message (<code>mac_guard.h</code>). You could describe it as &quot;refuses to run.&quot; It doesn&#39;t. It refuses to <em>build</em>, which is better, and I only caught the difference by reading the file.</p>
+<p><code>verify.sh</code> checks both sides: a real MAC compiles, the placeholder doesn&#39;t.</p>
+<h2>What it doesn&#39;t do</h2>
+<ul>
+<li><strong>It doesn&#39;t test the adapter.</strong> The port moves the risk, it doesn&#39;t delete it. Pin numbers, ESP-NOW setup, light sleep and PWM all live in the thin layer on the board. Only the board checks those.</li>
+<li><strong>The sim radio is a coin flip.</strong> Random loss at 30%, fixed 1 ms latency. Real 2.4 GHz has bursts, interference and range. Passing here doesn&#39;t mean passing in a crowded room.</li>
+<li><strong>The example is reduced.</strong> The real firmware has more patterns, button gestures and power management. I cut them so the pattern is readable. The real unit test is one file; I&#39;d call it a pattern that works, not a suite I&#39;d defend.</li>
+<li><strong>Few seeds.</strong> Fixed seeds make runs repeatable, but eight scenarios with one seed each isn&#39;t a sweep.</li>
+<li><strong>No battery claim.</strong> The project README states a battery life. I didn&#39;t measure it, so I&#39;m not repeating it.</li>
+<li><strong>It&#39;s a hobby project.</strong> It&#39;s vibrating wristbands, and nothing here is medical advice.</li>
+</ul>
+<h2>The move</h2>
+<p>The idea again: a lot of firmware bugs are logic bugs, and a three-method port gets that logic onto your laptop. Start with the clock. If your code can&#39;t be handed a fake <code>now()</code>, it can&#39;t be tested for anything that involves time, which is most of what firmware does.</p>
+<p>Then run <code>./scripts/verify.sh</code>. It ends with <code>VERIFY {&quot;verdict&quot;:&quot;pass&quot;,&quot;gates&quot;:9}</code>.</p>
+<!----></div> <!--[-1--><!--]--> <!--[-1--><!--]--></article><!--]--><!----></main> <footer class="foot svelte-12qhfyh"><div class="wide row svelte-12qhfyh"><span class="meta">© 2026 Adam Scheurer</span> <span class="links svelte-12qhfyh"><a href="https://github.com/unlicensedthought" rel="me">GitHub</a> <a href="https://www.linkedin.com/in/adamscheurer/" rel="me">LinkedIn</a> <a href="/rss.xml">RSS</a></span></div></footer> <button type="button" class="to-top svelte-1w1s78c" aria-label="Back to top" title="Back to top" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><!----><!--]--><!--]--> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_1j9tjzz = {
+						base: new URL("../..", location).pathname.slice(0, -1)
+					};
+
+					const element = document.currentScript.parentElement;
+
+					Promise.all([
+						import("../../_app/immutable/entry/start.CrxXOIow.js"),
+						import("../../_app/immutable/entry/app.DJy6xJXP.js")
+					]).then(([kit, app]) => {
+						kit.start(app, element, {
+							node_ids: [0, 7],
+							data: [null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+  </body>
+</html>

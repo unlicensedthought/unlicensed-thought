@@ -1,0 +1,22 @@
+{{define "content"}}
+<section class="wrap">
+  <h1>Start here</h1>
+  <p class="lede">I run a lot of AI agents across a few machines, mostly by myself. These write-ups are what I learned doing it, grouped by the problem each one solves. Every one comes with numbers or a check you can run.</p>
+  {{- range .Data}}
+  <h2>{{.Title}}</h2>
+  <p class="why">{{.Why}}</p>
+  <ol class="list">
+    {{- range .Entries}}
+    <li><a class="t" href="/writing/{{.Slug}}/">{{.Post.Title}}</a><p>{{.Proves}}</p></li>
+    {{- end}}
+  </ol>
+  {{- end}}
+</section>
+{{end}}
+{{define "css"}}
+  .lede, .why { color: var(--ut-text-secondary); }
+  .list { list-style: none; padding: 0; }
+  .list li { border-top: 1px solid var(--ut-border); padding-block: var(--ut-space-3); }
+  .t { font-family: var(--ut-font-display); font-size: 1.15rem; }
+  .list p { margin: var(--ut-space-1) 0 0; }
+{{end}}

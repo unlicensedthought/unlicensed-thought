@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#04080c" />
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+    <link rel="preload" href="../../fonts/karla-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="alternate" type="application/rss+xml" title="Unlicensed Thought" href="../../rss.xml" />
+    <meta http-equiv="content-security-policy" content="default-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; script-src 'self' 'sha256-gm1Ua6H+SzjHYLmXX5SQm3FyqHO3lEUqcqzSBQAS8gk='; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'none'">
+		<link href="../../_app/immutable/entry/start.CrxXOIow.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CA06b3N0.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BoexGTuq.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/-UyI9lYi.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DU0-CSMq.js" rel="modulepreload">
+		<link href="../../_app/immutable/entry/app.DJy6xJXP.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/Bzak7iHL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CxGIQEBY.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CCLWSJsL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BHKrGLme.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/0.fEMoWqC8.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BYdCyQno.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/D2SUzayu.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DkudlMhm.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/7.BsaBQH0D.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BRv-BOW5.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DPkJUn3h.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CpsGCmd0.js" rel="modulepreload">
+		<!--1mw5or0--><meta name="description" content="Three commit-time gates (secrets, private terms, tokens in git URLs) published with the evidence that each one blocks bad input, including the false positive that read SVG coordinates as phone numbers."/> <link rel="canonical" href="https://unlicensedthought.com/writing/a-commit-gate-you-can-watch-fail/"/> <meta property="og:title" content="A commit gate you can watch fail"/> <meta property="og:description" content="Three commit-time gates (secrets, private terms, tokens in git URLs) published with the evidence that each one blocks bad input, including the false positive that read SVG coordinates as phone numbers."/> <meta property="og:url" content="https://unlicensedthought.com/writing/a-commit-gate-you-can-watch-fail/"/> <meta property="og:type" content="article"/> <meta property="og:site_name" content="Unlicensed Thought"/> <meta property="og:image" content="https://unlicensedthought.com/og.png"/> <meta property="og:image:width" content="1200"/> <meta property="og:image:height" content="630"/> <meta name="twitter:card" content="summary_large_image"/><!----><title>A commit gate you can watch fail · Unlicensed Thought</title>
+		<link href="../../_app/immutable/assets/0.BkFSFndJ.css" rel="stylesheet">
+		<link href="../../_app/immutable/assets/7.CHqbCehO.css" rel="stylesheet">
+  </head>
+  <body data-sveltekit-preload-data="hover">
+    <div style="display: contents"><!--[--><!--[0--><!--[--><a class="skip" href="#main">Skip to content</a> <header class="top svelte-12qhfyh"><div class="wide bar svelte-12qhfyh"><a class="brand svelte-12qhfyh" href="/" aria-label="Unlicensed Thought, home"><img src="/logo.svg" width="40" height="40" alt="Unlicensed Thought logo" class="logo svelte-byj55g"/><!----> <span class="svelte-12qhfyh">Unlicensed <span class="thought svelte-12qhfyh">Thought</span></span></a> <nav aria-label="Primary" class="svelte-12qhfyh"><!--[--><a href="/start/" class="svelte-12qhfyh">Start here</a><a href="/writing/" aria-current="page" class="svelte-12qhfyh">Writing</a><a href="/portfolio/" class="svelte-12qhfyh">Portfolio</a><a href="/about/" class="svelte-12qhfyh">About</a><!--]--></nav></div></header> <main id="main" class="svelte-12qhfyh"><!--[--><!----> <article class="wrap"><p class="meta"><a href="/writing/">Writing</a></p> <h1>A commit gate you can watch fail</h1> <p class="meta"><time datetime="2026-08-02">2026-08-02</time><!--[-1--><!--]--> · 8 min read<!--[0-->· guardrails, testing, git, go<!--]--></p> <div class="prose svelte-1k78aqt"><!----><p>A commit gate you&#39;ve never seen fail is a guess. It prints &quot;OK&quot; on every run, so you can&#39;t tell clean trees from broken regexes. Immaculate paperwork, no information.</p>
+<p>I keep a suite of gates in a private repo, with 29 command directories and 386 test functions across 63 test files. I pulled three of them into a small public repo, <a href="https://github.com/unlicensedthought/gate-kit">gate-kit</a>. This post isn&#39;t a tour of the gates. It&#39;s the evidence that each one can fail, what it caught while I put the repo together, and what it doesn&#39;t cover. That&#39;s all of it.</p>
+<h2>The three gates</h2>
+<p><code>secrets</code> refuses credential literals. Seven strict rules cover cloud access key ids, GitHub tokens, fine-grained GitHub tokens, Slack tokens, <code>sk-</code> keys, PEM private key headers and a token in a URL&#39;s userinfo. Two looser line rules cover an <code>Authorization: Bearer</code> literal of 40 or more characters and <code>sk-</code> provider keys, and those two skip checksum lines and placeholder values.</p>
+<p><code>leak</code> refuses a repo&#39;s own private terms. You hand it a word list, and it checks three PII shapes too: email, US phone number and SSN. A finding says <code>private-term #2</code>, the term&#39;s position in the list, and it never prints the term, so a refusal can&#39;t spread what it refuses.</p>
+<p><code>token-url</code> refuses git credentials written into scripts or docs. That&#39;s tokens in remote URLs, shell credential helpers, or an <code>http.extraHeader</code> carrying an Authorization value.</p>
+<p>In hook modes all three read what the commit contains, not the working tree. In a pre-push hook they read every unpushed commit, not only the tip. Why? Because secrets added in one commit and removed in the next are still in the history you&#39;re pushing. One golden case pins that.</p>
+<h2>Four kinds of proof</h2>
+<p><strong>Selftests.</strong> Every gate has a <code>--selftest</code>. It feeds the gate known-bad and known-good input and exits non-zero if either verdict comes out wrong. The token-URL selftest carries 22 known-bad and 15 known-good inline fixtures. The selftests exist because of an earlier scanner in my private repo. It built patterns with <code>\b</code> and fed them to <code>git grep -E</code>, and that regex engine has no <code>\b</code>. So the patterns matched nothing, and the scanner printed &quot;clean&quot; for its whole life. Whole life. Not one catch.</p>
+<p><strong>Golden files.</strong> The public repo has 40 end-to-end cases. Each one builds a throwaway git repo, stages a file, runs the real entry point and compares exit code and output with a file on disk. One case stages a file with an AWS-shaped key id and expects exit 1 and a line naming the file, line number and rule. Its neighbour stages a file that only carries <code>sha256</code> hash lines and expects exit 0. Two cases, two verdicts, no argument. Three cases check exit code 2, &quot;could not run&quot;: <code>leak</code> with no config, <code>leak</code> with an empty config, and <code>run</code> when one gate can&#39;t run. A gate with nothing to look for mustn&#39;t report a pass, because that&#39;s a guess again.</p>
+<p>Credential-shaped fixtures in those tests are assembled at runtime, and the golden files hold only paths, line numbers and rule names.</p>
+<p><strong>A recorded evasion corpus.</strong> The token-URL scanner&#39;s been beaten before. My private repo records three rounds of evasions that worked on earlier versions: variable indirection, case changes in config keys, tokens with no username, backslash line continuations, credential helpers given as absolute paths rather than <code>!snippet</code>, one leading space before <code>Authorization</code>. The corpus there has 13 entries, 9 caught and 4 missed. The public cut has 12, 8 caught and 4 missed, because I dropped the entry for a baseline mechanism I didn&#39;t publish.</p>
+<p>The four misses are recorded as misses: nested command substitution, quotes inside the userinfo, a token literal split by adjacent quoting, and a header value produced by a command substitution so the word &quot;authorization&quot; never appears in the source. The selftest checks both directions. If a recorded catch stops being caught, that&#39;s a regression, and it fails. If a recorded miss starts getting caught, it fails too, until you update the corpus in the same change. So the list of blind spots can&#39;t drift away from the code. It&#39;s a confession that&#39;s tested.</p>
+<p><strong>Mutants.</strong> This is the part I added for the public repo. <code>scripts/mutants.json</code> lists 34 small breakages of the gate code, such as changing the AWS rule from 16 characters to 17, deleting the <code>\b</code> from the <code>sk-</code> rule, letting the <code>gate:allow-line</code> pragma hide a private term, or making <code>run</code> treat exit 2 as a pass. <code>scripts/mutants.sh</code> applies each one to a scratch copy and requires <code>go test ./...</code> to fail.</p>
+<h2>What the mutants found</h2>
+<p>I ran them first against the tests I&#39;d inherited. 21 of 25 were killed. Four survived. Each one was a real hole in my tests:</p>
+<ul>
+<li>Two were in the phone check (below). Nothing tested numbers sitting inside longer dotted numbers, or numbers followed by decimal fractions.</li>
+<li>One was the rule that flags an absolute-path credential helper with arguments. Every existing fixture was caught by the separate rule for named interpreters, so deleting this rule changed nothing.</li>
+<li>One was the rule that lets a <code>&lt;TOKEN&gt;</code> stand-in through. The only fixture for it sat inside backticks, and the normaliser strips backtick spans before the rule runs. The quoting was carrying the test. The stand-in rule wasn&#39;t.</li>
+</ul>
+<p>I added a test for each, and the second run killed 25 of 25.</p>
+<p>Don&#39;t read too much into that. I picked those edits by hand. They aren&#39;t a generated set. 25 of 25 meant those 25 edits got noticed. It didn&#39;t mean the gates were right. And the next section is the proof.</p>
+<h2>The false positive</h2>
+<p>The <code>leak</code> phone shape started as one regex: three digits, separator, three digits, separator, four digits. It matched phone numbers. It also matched pairs of coordinates in the SVG path data of a logo file, and other runs of decimal numbers. So a commit with an SVG in it would&#39;ve been refused for containing a phone number. A logo. A phone number.</p>
+<p>So what&#39;s the fix? A function, <code>phoneHit</code>, that applies the regex and then three guards. A match counts only if its two separators agree (the parenthesised form has one), nothing digit-ish or dotted sits right before it, and no dot-plus-digit follows it. So phone numbers written with dashes, with dots or with a parenthesised area code are still refused, and a run of SVG coordinates isn&#39;t.</p>
+<p>The regression test holds both sides together. Five inputs made of coordinates and decimals must not be flagged. Six real formats must still be flagged. A second test pins that the raw regex still matches the coordinates, so if someone simplifies the regex until it stops matching them, the guards are dead code and that test says so.</p>
+<p>The mutants backed this up. Take away the separator check and the golden case for an SVG file fails. Take away the guard against a longer dotted number, or against a trailing decimal, and the inherited tests still passed. That&#39;s how I learned those two guards had no test.</p>
+<h2>What a security review found after that</h2>
+<p>Before publishing I ran a security review over the public copy. It found holes the mutants couldn&#39;t, because nobody had written a mutant for them:</p>
+<ul>
+<li><strong>A path git reads as something else.</strong> The gates read staged files by a git object name built from the path. A file named like <code>1:notes.txt</code> is read by git as &quot;stage 1 of <code>notes.txt</code>&quot;, so the gate scanned a different blob than the one you&#39;re committing. Staged files are now addressed by stage 0 explicitly, and a listed file that can&#39;t be read stops the run with exit 2 instead of being skipped.</li>
+<li><strong>A private term leaking through the path.</strong> The leak gate withheld a file&#39;s path when the path itself held a private term, but only on that one finding. Any other finding in the same file printed the path anyway. Now the path is withheld on every finding for that file.</li>
+<li><strong>A repo config reaching outside the repo.</strong> A repo&#39;s own leak config names its word list. A symlink could point that name at any file on the machine. The list must now resolve to a regular file inside the repo, capped at 1 MiB.</li>
+<li><strong>Text that isn&#39;t UTF-8.</strong> The secrets gate skipped any file that wasn&#39;t valid UTF-8, so a key in a Latin-1 file got through. Real binaries are still skipped. Other text is decoded with replacement characters and scanned.</li>
+</ul>
+<p>Every fix has a test I watched fail first, and a mutant that undoes it. Those are eight of the newer mutants. The set&#39;s at 34 now, and all 34 are killed.</p>
+<h2>One change I made while porting</h2>
+<p>The token-URL gate prints the offending line. For a literal token in a URL, that echoes the credential into a terminal or a CI log, which is exactly what the gate exists to stop. So the public version doesn&#39;t print the line at all. A refusal names the file, the line number and the rule, and that&#39;s enough to find it. A test checks that no refused line shows up in output, and the mutant that puts the line back gets killed.</p>
+<h2>What it doesn&#39;t do</h2>
+<p>They&#39;re shape matchers. They don&#39;t know what a secret is, and they won&#39;t pretend to.</p>
+<ul>
+<li><code>secrets</code> finds known shapes. A secret with no recognisable shape, or one that&#39;s split across lines or encoded, passes. The line rules skip lines over 4000 characters on the assumption that they&#39;re minified bundles. The strict rules don&#39;t skip them.</li>
+<li><code>token-url</code> is a speed-bump, not a boundary. Four evasions are recorded as missed, and you can bet there&#39;ll be more. The real control is a credential helper that gives git the secret on stdin, so nobody has a reason to put it in a command line.</li>
+<li><code>leak</code> is only as good as the word list you write. The PII shapes are US-centric. The public repo ships no real word list, and the tests use synthetic terms.</li>
+<li>Anyone can run <code>git commit --no-verify</code>. So these gates belong in CI too.</li>
+<li>Scanning the gate-kit repo with its own gates reports findings. The token-URL selftest and evasion corpus hold the banned shapes verbatim, because they&#39;re test data. The selftests hold PII-shaped text. I measured it: 4 findings from <code>secrets --tree</code> and 34 from <code>leak --tree</code> with an example config. I didn&#39;t add a path exemption to hide that. If you vendor the repo, you&#39;ll want to exempt those paths.</li>
+<li>I left out the rest of the suite. The public cut is three gates plus a shared reader for staged, pushed and tree content, and it skips the gates that depend on my own repos&#39; conventions.</li>
+</ul>
+<p>So the claim &quot;this gate blocks X and passes Y&quot; is a file you can open, not a promise. <code>scripts/verify.sh</code> builds the tool, runs the tests, runs the three selftests, runs the mutants, and ends with one line: <code>VERIFY {&quot;verdict&quot;:&quot;pass&quot;,&quot;gates&quot;:9}</code>, or a line naming the step that failed.</p>
+<!----></div> <!--[-1--><!--]--> <!--[-1--><!--]--></article><!--]--><!----></main> <footer class="foot svelte-12qhfyh"><div class="wide row svelte-12qhfyh"><span class="meta">© 2026 Adam Scheurer</span> <span class="links svelte-12qhfyh"><a href="https://github.com/unlicensedthought" rel="me">GitHub</a> <a href="https://www.linkedin.com/in/adamscheurer/" rel="me">LinkedIn</a> <a href="/rss.xml">RSS</a></span></div></footer> <button type="button" class="to-top svelte-1w1s78c" aria-label="Back to top" title="Back to top" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><!----><!--]--><!--]--> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_1j9tjzz = {
+						base: new URL("../..", location).pathname.slice(0, -1)
+					};
+
+					const element = document.currentScript.parentElement;
+
+					Promise.all([
+						import("../../_app/immutable/entry/start.CrxXOIow.js"),
+						import("../../_app/immutable/entry/app.DJy6xJXP.js")
+					]).then(([kit, app]) => {
+						kit.start(app, element, {
+							node_ids: [0, 7],
+							data: [null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+  </body>
+</html>

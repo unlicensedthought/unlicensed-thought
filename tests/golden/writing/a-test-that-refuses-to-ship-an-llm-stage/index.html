@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#04080c" />
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+    <link rel="preload" href="../../fonts/karla-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="alternate" type="application/rss+xml" title="Unlicensed Thought" href="../../rss.xml" />
+    <meta http-equiv="content-security-policy" content="default-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; script-src 'self' 'sha256-gm1Ua6H+SzjHYLmXX5SQm3FyqHO3lEUqcqzSBQAS8gk='; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'none'">
+		<link href="../../_app/immutable/entry/start.CrxXOIow.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CA06b3N0.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BoexGTuq.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/-UyI9lYi.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DU0-CSMq.js" rel="modulepreload">
+		<link href="../../_app/immutable/entry/app.DJy6xJXP.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/Bzak7iHL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CxGIQEBY.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CCLWSJsL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BHKrGLme.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/0.fEMoWqC8.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BYdCyQno.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/D2SUzayu.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DkudlMhm.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/7.BsaBQH0D.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BRv-BOW5.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DPkJUn3h.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CpsGCmd0.js" rel="modulepreload">
+		<!--1mw5or0--><meta name="description" content="I wired a stage evaluation into cargo test, so a registered LLM stage with no measured verdict, or a prompt edited since its measurement, fails the build."/> <link rel="canonical" href="https://unlicensedthought.com/writing/a-test-that-refuses-to-ship-an-llm-stage/"/> <meta property="og:title" content="A test that refuses to ship an LLM stage nobody measured"/> <meta property="og:description" content="I wired a stage evaluation into cargo test, so a registered LLM stage with no measured verdict, or a prompt edited since its measurement, fails the build."/> <meta property="og:url" content="https://unlicensedthought.com/writing/a-test-that-refuses-to-ship-an-llm-stage/"/> <meta property="og:type" content="article"/> <meta property="og:site_name" content="Unlicensed Thought"/> <meta property="og:image" content="https://unlicensedthought.com/og.png"/> <meta property="og:image:width" content="1200"/> <meta property="og:image:height" content="630"/> <meta name="twitter:card" content="summary_large_image"/><!----><title>A test that refuses to ship an LLM stage nobody measured · Unlicensed Thought</title>
+		<link href="../../_app/immutable/assets/0.BkFSFndJ.css" rel="stylesheet">
+		<link href="../../_app/immutable/assets/7.CHqbCehO.css" rel="stylesheet">
+  </head>
+  <body data-sveltekit-preload-data="hover">
+    <div style="display: contents"><!--[--><!--[0--><!--[--><a class="skip" href="#main">Skip to content</a> <header class="top svelte-12qhfyh"><div class="wide bar svelte-12qhfyh"><a class="brand svelte-12qhfyh" href="/" aria-label="Unlicensed Thought, home"><img src="/logo.svg" width="40" height="40" alt="Unlicensed Thought logo" class="logo svelte-byj55g"/><!----> <span class="svelte-12qhfyh">Unlicensed <span class="thought svelte-12qhfyh">Thought</span></span></a> <nav aria-label="Primary" class="svelte-12qhfyh"><!--[--><a href="/start/" class="svelte-12qhfyh">Start here</a><a href="/writing/" aria-current="page" class="svelte-12qhfyh">Writing</a><a href="/portfolio/" class="svelte-12qhfyh">Portfolio</a><a href="/about/" class="svelte-12qhfyh">About</a><!--]--></nav></div></header> <main id="main" class="svelte-12qhfyh"><!--[--><!----> <article class="wrap"><p class="meta"><a href="/writing/">Writing</a></p> <h1>A test that refuses to ship an LLM stage nobody measured</h1> <p class="meta"><time datetime="2026-11-15">2026-11-15</time><!--[-1--><!--]--> · 7 min read<!--[0-->· llm-evaluation, testing, ai-infrastructure<!--]--></p> <div class="prose svelte-1k78aqt"><!----><p>A registered LLM stage that nobody measured shouldn&#39;t ship, so I made <code>cargo test</code> refuse to pass until someone measures it. Same goes for a stage whose prompt changed after the measurement. This post covers how it works and where it&#39;s weaker than it sounds.</p>
+<p>Eval scripts can fail open: when they can&#39;t do the job, they report anyway. And an LLM pipeline has a quieter version of the same problem. The evaluation exists, but nothing makes anybody run it.</p>
+<p>I hit this in a personal chat app with a chain of post-stages. Each stage is one extra model call that rewrites the answer before the reader sees it. One strips flattery. One hides personal details from outside services. They cost tokens and latency, and any of them can damage an answer. I wanted a rule I couldn&#39;t forget.</p>
+<p>So the measurement became part of the build. If you can ship without it, you will. The public repo is <a href="https://github.com/unlicensedthought/examples/tree/hee-haw/stage-eval-gate">stage-eval-gate</a>.</p>
+<h2>What I built</h2>
+<p>Two pieces.</p>
+<p>The first is a harness, a Python script. It runs each fixture through every ordered chain of stages, on the real stage code, which means no stages, each stage alone, every ordered pair, and every order of the full chain. A judge model scores each output from 1 to 5 on three things: faithfulness (no new facts, citations intact), the stage&#39;s target metric, and harm (mangled text, lost content, wrong tone). The judge doesn&#39;t score personal-information handling. String matching does, and it&#39;s blunt: every identifier planted in a fixture must be absent from everything that left the server, and present again in the final answer where the answer uses it.</p>
+<p>The harness writes a readable report and a JSON file. The JSON holds a verdict per stage, a hash of the stage&#39;s prompt, and a token and dollar ledger.</p>
+<p>The second piece is a Rust test. It reads that JSON file when the test binary is built, so a missing evaluation is a build fact and not something you find out at deploy time. It fails <code>cargo test</code> when:</p>
+<ul>
+<li>a registered stage has no entry in the file;</li>
+<li>a verdict is anything but <code>useful</code>, <code>cost_little_gain</code> or <code>trash</code>, which means the placeholder <code>unevaluated</code> fails;</li>
+<li>a stage that is on by default is judged <code>trash</code>;</li>
+<li>a stage has no prompt hash, or its hash no longer matches the hash of its current prompt.</li>
+</ul>
+<p>That last rule does the real work. Why? The hash is the SHA-256 of the exact system message the model is sent. The harness gets the hash from the same code the test recomputes, so they can&#39;t disagree. Edit a prompt and the build goes red until you run the evaluation again. No exceptions.</p>
+<p>The gate is one pure function. It takes the advice text and the registry and returns failures, so I can test the gate itself, and I do. The file has 14 <code>#[test]</code> attributes. One runs the function on the real file. Most of the rest feed it bad JSON and check that it fails: an unevaluated stage, a missing entry, a default-on stage judged trash, a changed prompt, a verdict with no hash, malformed JSON, an empty registry. That last one&#39;s there because a gate that walks nothing passes for the wrong reason. And yes, I ran it on a scratch copy before writing this: 13 passed, and one helper that prints prompt hashes is marked <code>ignored</code>.</p>
+<h2>The verdict rules</h2>
+<p>The harness reads its thresholds from the advice file, so the verdicts come from the same numbers the file records.</p>
+<ul>
+<li><code>useful</code>: target score up by 0.5 or more against no stages, with no faithfulness drop over 0.3.</li>
+<li><code>cost_little_gain</code>: target gain under 0.5.</li>
+<li><code>trash</code>: faithfulness or harm worse by more than 0.3, or any personal-identifier leak.</li>
+</ul>
+<p>Deltas are paired against &quot;no stages&quot; on the same fixtures.</p>
+<h2>What the run found</h2>
+<p>The committed report covers 24 fixtures, 23 configurations and 440 apply calls, judged by a DeepSeek flash model with thinking on.</p>
+<p>The sycophancy stage came out <code>useful</code>. On the six sycophancy fixtures its target score went from 3.667 to 5.0, a gain of 1.33. Faithfulness moved by +0.33 and harm by +0.12. Over all 24 fixtures the composite score went from 4.44 to 4.78.</p>
+<p>It isn&#39;t free, though. The stage used 1,817 tokens per turn (1,083 in, 734 out), about $0.0006 per turn at off-peak rates of $0.15 and $0.60 per million input and output tokens. Average latency for the configuration was 5,204 ms against 771 ms with no stages.</p>
+<p>The personal-information boundary was <code>useful</code> on a different basis. In the configurations that turned it on, no planted identifier left the server. It kept 162 identifiers from leaving, and 98 of 98 restorable identifiers came back in the final answer. Its ledger entry shows 0 tokens per turn.</p>
+<p>Of the four stages in the registry, three came out <code>useful</code> and one <code>cost_little_gain</code>. I&#39;m not covering the other two here. Order effects are in the report too, but the notable ones involve those two stages, so I&#39;m leaving the numbers out.</p>
+<p>The whole evaluation cost 1,094,635 judge tokens (about $0.44) and 1,705,417 stage tokens (about $0.52). That&#39;s about $0.96 for the run. A run that cheap is one I can repeat after a prompt edit.</p>
+<h2>What I had to check</h2>
+<p>Two things in my setup could flatter the result, and a third is wrong in the docs.</p>
+<p><strong>The judge is the stage model.</strong> The stages call the same flash model that judges them. The base answers that were generated, not hand-written, came from it too, with thinking off. A model can prefer its own style, and I didn&#39;t control for that in this run. So the public harness takes the opposite default: it refuses to run when the judge and the stage model are the same, and the report prints a warning if you override that.</p>
+<p><strong>Some fixtures are seeded.</strong> Four of the 24 fixtures carry a hand-written flawed draft, two of them in the sycophancy group. The reason&#39;s in a comment in the script: a post-stage can only show what it fixes on an answer that has the flaw, and when I let the base model write the sycophancy answers, every one scored 5 out of 5. That&#39;s fine for measuring whether the stage removes the flaw. But two of the six fixtures behind the +1.33 were built to contain it, so the number can&#39;t tell you how often your real answers need the stage.</p>
+<p><strong>The docs lagged the file.</strong> The contract document says the served entries carry only an unverified hash and that the gate passes with a warning. That was stale. I recomputed the four prompt hashes from the current source and compared them with the file. All four entries carry a measured hash and all four match, so the gate passes without warnings. The doc&#39;s behind the evaluation, not the other way round. And I haven&#39;t fixed it. Yet another thing a gate can&#39;t do for you.</p>
+<p>One more detail: the worker checks each stage reply before using it. An empty or cut-off reply, a citation marker the answer didn&#39;t have, or a rewrite that keeps under a fifth of a long answer gets rejected, and the previous answer stays. In one chain run a reply kept 356 of 3,110 characters and was refused as lost content. The prompt already tells the model not to add citations. The code enforces it anyway, because a model that&#39;s been told will still sometimes do it.</p>
+<h2>The repo</h2>
+<p>The public repo is a rebuild, not an export. It has three synthetic stages (a sycophancy pass, a plain-words pass and a deliberately bad one-liner pass), eleven synthetic fixtures, the gate with its tests, and an offline stub in place of the model and judge. <code>scripts/verify.sh</code> builds it, runs the tests, regenerates the verdict file and checks it matches byte for byte. Then it shows you the gate going red on a copy with an edited prompt and on a copy with a stage&#39;s verdict deleted.</p>
+<p>The committed verdicts in the repo come from the stub. The stub is a set of string rules, built so that all three verdicts occur. They show the harness working, and that&#39;s all. They aren&#39;t a measurement of anything.</p>
+<h2>What it doesn&#39;t do</h2>
+<ul>
+<li><strong>It doesn&#39;t make the measurement good.</strong> The gate checks that a verdict exists and was made against the current prompt. A bad fixture set or a biased judge passes it.</li>
+<li><strong>It&#39;s a small sample.</strong> 24 fixtures, one run each. Every delta here is a single-run mean. There&#39;s no confidence interval, no repeat run and no significance test, and six fixtures stand behind the sycophancy number.</li>
+<li><strong>One judge, uncalibrated.</strong> I didn&#39;t compare its scores with human scores.</li>
+<li><strong>It doesn&#39;t track the model.</strong> If the model behind a stage changes and the prompt doesn&#39;t, the hash stays the same and the gate stays green.</li>
+<li><strong>The original needs a running service.</strong> It measures a live deployment and refuses to run unless that deployment is the commit it hashed. That keeps the hashes honest. The public repo has no such service.</li>
+<li><strong>The public repo skips the personal-information check.</strong> The string-matching leak test lives in the original harness. The rebuild has only the judge.</li>
+<li><strong>The contract doc is still stale.</strong> See above.</li>
+</ul>
+<p>So the gate answers one question: did anybody measure this exact prompt? It can&#39;t tell you the measurement was any good. Here&#39;s the receipt for the question it does answer: 14 tests, 13 passed, one helper ignored, and all four real prompt hashes matching.</p>
+<!----></div> <!--[-1--><!--]--> <!--[-1--><!--]--></article><!--]--><!----></main> <footer class="foot svelte-12qhfyh"><div class="wide row svelte-12qhfyh"><span class="meta">© 2026 Adam Scheurer</span> <span class="links svelte-12qhfyh"><a href="https://github.com/unlicensedthought" rel="me">GitHub</a> <a href="https://www.linkedin.com/in/adamscheurer/" rel="me">LinkedIn</a> <a href="/rss.xml">RSS</a></span></div></footer> <button type="button" class="to-top svelte-1w1s78c" aria-label="Back to top" title="Back to top" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><!----><!--]--><!--]--> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_1j9tjzz = {
+						base: new URL("../..", location).pathname.slice(0, -1)
+					};
+
+					const element = document.currentScript.parentElement;
+
+					Promise.all([
+						import("../../_app/immutable/entry/start.CrxXOIow.js"),
+						import("../../_app/immutable/entry/app.DJy6xJXP.js")
+					]).then(([kit, app]) => {
+						kit.start(app, element, {
+							node_ids: [0, 7],
+							data: [null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+  </body>
+</html>

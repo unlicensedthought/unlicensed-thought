@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#04080c" />
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+    <link rel="preload" href="../../fonts/karla-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="alternate" type="application/rss+xml" title="Unlicensed Thought" href="../../rss.xml" />
+    <meta http-equiv="content-security-policy" content="default-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; script-src 'self' 'sha256-gm1Ua6H+SzjHYLmXX5SQm3FyqHO3lEUqcqzSBQAS8gk='; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'none'">
+		<link href="../../_app/immutable/entry/start.CrxXOIow.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CA06b3N0.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BoexGTuq.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/-UyI9lYi.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DU0-CSMq.js" rel="modulepreload">
+		<link href="../../_app/immutable/entry/app.DJy6xJXP.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/Bzak7iHL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CxGIQEBY.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CCLWSJsL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BHKrGLme.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/0.fEMoWqC8.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BYdCyQno.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/D2SUzayu.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DkudlMhm.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/7.BsaBQH0D.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BRv-BOW5.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DPkJUn3h.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CpsGCmd0.js" rel="modulepreload">
+		<!--1mw5or0--><meta name="description" content="I pointed Apple's on-device 3B model at autocorrect, forced its answer into a typed schema, and found out how little of that I've actually measured."/> <link rel="canonical" href="https://unlicensedthought.com/writing/an-on-device-llm-as-autocorrect/"/> <meta property="og:title" content="An on-device LLM as autocorrect, with a typed did-you-mean"/> <meta property="og:description" content="I pointed Apple's on-device 3B model at autocorrect, forced its answer into a typed schema, and found out how little of that I've actually measured."/> <meta property="og:url" content="https://unlicensedthought.com/writing/an-on-device-llm-as-autocorrect/"/> <meta property="og:type" content="article"/> <meta property="og:site_name" content="Unlicensed Thought"/> <meta property="og:image" content="https://unlicensedthought.com/og.png"/> <meta property="og:image:width" content="1200"/> <meta property="og:image:height" content="630"/> <meta name="twitter:card" content="summary_large_image"/><!----><title>An on-device LLM as autocorrect, with a typed did-you-mean · Unlicensed Thought</title>
+		<link href="../../_app/immutable/assets/0.BkFSFndJ.css" rel="stylesheet">
+		<link href="../../_app/immutable/assets/7.CHqbCehO.css" rel="stylesheet">
+  </head>
+  <body data-sveltekit-preload-data="hover">
+    <div style="display: contents"><!--[--><!--[0--><!--[--><a class="skip" href="#main">Skip to content</a> <header class="top svelte-12qhfyh"><div class="wide bar svelte-12qhfyh"><a class="brand svelte-12qhfyh" href="/" aria-label="Unlicensed Thought, home"><img src="/logo.svg" width="40" height="40" alt="Unlicensed Thought logo" class="logo svelte-byj55g"/><!----> <span class="svelte-12qhfyh">Unlicensed <span class="thought svelte-12qhfyh">Thought</span></span></a> <nav aria-label="Primary" class="svelte-12qhfyh"><!--[--><a href="/start/" class="svelte-12qhfyh">Start here</a><a href="/writing/" aria-current="page" class="svelte-12qhfyh">Writing</a><a href="/portfolio/" class="svelte-12qhfyh">Portfolio</a><a href="/about/" class="svelte-12qhfyh">About</a><!--]--></nav></div></header> <main id="main" class="svelte-12qhfyh"><!--[--><!----> <article class="wrap"><p class="meta"><a href="/writing/">Writing</a></p> <h1>An on-device LLM as autocorrect, with a typed did-you-mean</h1> <p class="meta"><time datetime="2026-08-02">2026-08-02</time><!--[-1--><!--]--> · 6 min read<!--[0-->· swift, llm, on-device, privacy<!--]--></p> <div class="prose svelte-1k78aqt"><!----><p>Edit-distance autocorrect picks the nearest word. A language model can pick the word you meant. That&#39;s the whole bet behind hydratype, a keyboard I&#39;ve been building that&#39;s designed to send the full sentence to Apple&#39;s on-device Foundation Models and take back a typed answer. Here&#39;s what&#39;s built, the one real measurement I have, and how much of the rest is still a plan.</p>
+<p>Want the short version? The schema part works, the noise code behind the privacy design is tested, and the keyboard itself doesn&#39;t call the model yet.</p>
+<h2>The problem</h2>
+<p>My working assumption, which I haven&#39;t verified, is that a stock corrector ranks candidates by local n-grams and edit distance and doesn&#39;t reason about the whole message or its tone. My README example is a one-letter slip that turns a mild word into a sweary one. Distance says one thing. Meaning says another. And distance wins, because distance is all it has.</p>
+<p>The model gets the whole sentence, so it can weigh meaning. But a language model hands back prose, and a keyboard can&#39;t render &quot;well, you might have meant…&quot;. You can&#39;t tap a paragraph.</p>
+<h2>A typed did-you-mean</h2>
+<p>So the output is a type, not a paragraph. In <code>CorrectionSuggestion.swift</code> it&#39;s a <code>@Generable</code> struct with three fields the model fills in: a <code>primary</code> correction, up to two <code>alternates</code> (most likely first), and a <code>noChange</code> flag for text that was already fine. Two more fields, <code>source</code> and <code>confidence</code>, are mine. <code>source</code> says which path ran. <code>confidence</code> is 0 to 1 and defaults to 1.0.</p>
+<p>So the model can&#39;t wander off-format, since the framework generates straight into the struct. I don&#39;t parse anything. No regex hunts for a quoted word in a chatty reply.</p>
+<p>The instruction string is short. It tells the model to correct for intent and tone, to keep intentional slang, casing and profanity, to leave correct text alone, and to offer two alternates. I&#39;m not sanitizing anybody&#39;s voice. If you swear on purpose, it&#39;s meant to stay.</p>
+<p>There&#39;s also a streaming variant. <code>primary</code> usually resolves before <code>alternates</code>, so the UI can show the main suggestion first and fill in the rest as it arrives.</p>
+<h2>The part where I don&#39;t trust the model</h2>
+<p>Typed output can still be wrong. So there&#39;s a guard around it in <code>HybridCorrector.swift</code>:</p>
+<ul>
+<li>A single word that&#39;s a high-confidence match against a small built-in dictionary (about 1,000 common words) never touches the model. Distance of 1 always counts. Distance of 2 counts only for words of five letters or more.</li>
+<li>Anything else goes to the model.</li>
+<li>If the model returns an empty <code>primary</code>, or a confidence under 0.5, I throw the answer away and return your text unchanged with <code>noChange</code> set. A NaN confidence collapses the same way, because NaN is never greater than 0.5.</li>
+</ul>
+<p>That last rule is the one I&#39;d defend hardest. A bad correction costs more than a missed one, so every doubtful path falls to &quot;leave it alone&quot;. Sure, you get a typo now and then. You don&#39;t get your words rewritten.</p>
+<p>Field kind matters too. Password, URL, email and code fields default to correction off. Only plain prose gets the model.</p>
+<h2>What I measured</h2>
+<p>One thing. On an M5 MacBook running macOS 26, with Apple Intelligence on, I ran the real path once:</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Output</th>
+<th>Latency</th>
+<th>Client footprint</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>i cant beleive it</code></td>
+<td><code>I can&#39;t believe it.</code></td>
+<td>1,611 ms</td>
+<td>3.6 to 13.2 MB</td>
+</tr>
+</tbody></table>
+<p>That&#39;s one sentence, one run. The model lives in a separate OS process, which is why my own footprint stays small.</p>
+<p>Those 1.6 seconds are why the hybrid exists. The dictionary path is documented as well under a 10 ms budget. You don&#39;t send <code>teh</code> through a 3B model and wait a second and a half for <code>the</code>. Nobody would.</p>
+<p>I also wrote a 30-word typo corpus with a bench harness. It measures the dictionary path only, and it picks every target from the dictionary, so it&#39;s a regression gate for that path. It isn&#39;t a measure of the model.</p>
+<h2>Where it was wrong</h2>
+<p>Here&#39;s the confession. I have no accuracy number for the model. Not one. Everything I&#39;d love to say about it &quot;reading the room&quot; rests on a single successful sentence and on how the design is supposed to behave.</p>
+<p>And the evidence I do have points at the old path. My own corpus includes <code>collage</code> with <code>college</code> as the expected answer. But <code>collage</code> is a real word, and it isn&#39;t in the dictionary, so the fast path treats it as a typo. On a lone word, edit distance rewrites a valid word. That&#39;s the exact failure the model is meant to avoid, and I wrote it into my test data as a pass. The same corpus expects <code>happend</code> to become <code>happen</code>, because <code>happened</code> isn&#39;t in the list either.</p>
+<p>The &quot;keep slang and profanity&quot; policy is the same story. The only test that touches it checks that the instruction string contains the word &quot;profanity&quot;. That&#39;s a receipt for the prompt. It isn&#39;t a receipt for the behavior. Does a 3B model honor the instruction across real messages? Open question. I haven&#39;t run it.</p>
+<h2>Why the keyboard never touches the network</h2>
+<p>The keyboard extension&#39;s <code>RequestsOpenAccess</code> flag is false, and a search of the Swift for <code>URLSession</code>, <code>import Network</code> or <code>URL(string:</code> finds nothing. Inference runs on the device. Whatever gets uploaded later is the host app&#39;s job, never the keyboard&#39;s. A keyboard sees everything you type. So &quot;can&#39;t reach the network&quot; is a stronger promise than &quot;promises not to&quot;.</p>
+<p>The privacy design has a second half, and that one has tests. Telemetry is opt-in and differentially noised. The store aggregates correction events per cohort (baseline, local model, cloud-assisted). When the caller passes a differential-privacy config, the store adds Laplace noise to each count; an opt-in setting that would pass it doesn&#39;t exist yet. The scale is sensitivity divided by epsilon, and a count has sensitivity 1. The default epsilon is 1.0 and delta is exactly 0, because it&#39;s the pure mechanism.</p>
+<p>The tests check what you&#39;d want checked. Noised counts differ from raw ones. With 200,000 seeded samples, the mean sits within 0.03 of zero. At epsilon 0.5 the standard deviation lands within 5 percent of the square root of 2 times the scale. Smaller epsilon gives wider noise. Averaged over 400 seeded trials, a noised count of a true 3 comes back within 0.25 of 3. A zero or negative epsilon throws instead of handing you an unprotected number.</p>
+<p>All told, 53 XCTest functions cover the core: the store, the mode engine, the hybrid routing and the DP code.</p>
+<h2>What it doesn&#39;t do</h2>
+<ul>
+<li><strong>It doesn&#39;t run in the keyboard yet.</strong> The extension is a stub: four buttons and a label showing the field kind and mode. A custom keyboard has a tight memory ceiling, roughly 50 to 60 MB by my notes, and my working assumption is that a 3B model won&#39;t fit there. I haven&#39;t confirmed that either. Whether the call can run in the extension or has to be brokered through the host app is a spike I&#39;ve written and not run. It needs a real iPhone, and every cell in its results table says pending.</li>
+<li><strong>It needs recent hardware and OS.</strong> The package targets iOS and macOS 26, a device with Apple Intelligence, and a full Xcode toolchain. Where the model isn&#39;t available, the code throws a named error. It doesn&#39;t fall back to something worse without telling you, and I&#39;d rather it was loud.</li>
+<li><strong>Nothing uploads.</strong> The noise code exists and is tested. There&#39;s no upload path, no server, and no privacy-budget accounting across repeated reports. The noise also comes from a seeded, non-cryptographic generator, which is fine for reproducible tests and wrong for a shipped build.</li>
+<li><strong>It isn&#39;t on the App Store.</strong> The signing team is blank in the project file, and my last notes say I couldn&#39;t ship a build to anyone, myself included.</li>
+<li><strong>No accuracy claim.</strong> One sentence in, one sentence out. That&#39;s the entire model-side data set.</li>
+</ul>
+<p>The next move is the one thing I can&#39;t fake from a desk: run the probe on an iPhone, then write down a few hundred real messages and score the model against the old path. Until then the honest summary is a typed schema that works, a guard that fails safe, and 1,611 milliseconds.</p>
+<!----></div> <!--[-1--><!--]--> <!--[0--><section class="open svelte-1k78aqt" aria-labelledby="open"><h2 id="open" class="svelte-1k78aqt">Still open</h2> <p class="meta">What I said this doesn't do yet and mean to fix or measure. Each one moves to Updates when it's done.</p> <ul class="svelte-1k78aqt"><!--[--><li class="svelte-1k78aqt">Test that the model keeps slang and profanity, not only that the prompt asks it to.</li><!--]--></ul></section><!--]--></article><!--]--><!----></main> <footer class="foot svelte-12qhfyh"><div class="wide row svelte-12qhfyh"><span class="meta">© 2026 Adam Scheurer</span> <span class="links svelte-12qhfyh"><a href="https://github.com/unlicensedthought" rel="me">GitHub</a> <a href="https://www.linkedin.com/in/adamscheurer/" rel="me">LinkedIn</a> <a href="/rss.xml">RSS</a></span></div></footer> <button type="button" class="to-top svelte-1w1s78c" aria-label="Back to top" title="Back to top" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><!----><!--]--><!--]--> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_1j9tjzz = {
+						base: new URL("../..", location).pathname.slice(0, -1)
+					};
+
+					const element = document.currentScript.parentElement;
+
+					Promise.all([
+						import("../../_app/immutable/entry/start.CrxXOIow.js"),
+						import("../../_app/immutable/entry/app.DJy6xJXP.js")
+					]).then(([kit, app]) => {
+						kit.start(app, element, {
+							node_ids: [0, 7],
+							data: [null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+  </body>
+</html>

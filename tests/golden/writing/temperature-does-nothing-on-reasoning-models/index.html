@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#04080c" />
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+    <link rel="preload" href="../../fonts/karla-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="alternate" type="application/rss+xml" title="Unlicensed Thought" href="../../rss.xml" />
+    <meta http-equiv="content-security-policy" content="default-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; script-src 'self' 'sha256-gm1Ua6H+SzjHYLmXX5SQm3FyqHO3lEUqcqzSBQAS8gk='; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'none'">
+		<link href="../../_app/immutable/entry/start.CrxXOIow.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CA06b3N0.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BoexGTuq.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/-UyI9lYi.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DU0-CSMq.js" rel="modulepreload">
+		<link href="../../_app/immutable/entry/app.DJy6xJXP.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/Bzak7iHL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CxGIQEBY.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CCLWSJsL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BHKrGLme.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/0.fEMoWqC8.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BYdCyQno.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/D2SUzayu.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DkudlMhm.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/7.BsaBQH0D.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BRv-BOW5.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DPkJUn3h.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CpsGCmd0.js" rel="modulepreload">
+		<!--1mw5or0--><meta name="description" content="A per-provider matrix of what temperature does while a model is thinking, and a small Rust library that sends, drops or refuses it and records which."/> <link rel="canonical" href="https://unlicensedthought.com/writing/temperature-does-nothing-on-reasoning-models/"/> <meta property="og:title" content="Temperature silently does nothing on reasoning models, and the API will not tell you"/> <meta property="og:description" content="A per-provider matrix of what temperature does while a model is thinking, and a small Rust library that sends, drops or refuses it and records which."/> <meta property="og:url" content="https://unlicensedthought.com/writing/temperature-does-nothing-on-reasoning-models/"/> <meta property="og:type" content="article"/> <meta property="og:site_name" content="Unlicensed Thought"/> <meta property="og:image" content="https://unlicensedthought.com/og.png"/> <meta property="og:image:width" content="1200"/> <meta property="og:image:height" content="630"/> <meta name="twitter:card" content="summary_large_image"/><!----><title>Temperature silently does nothing on reasoning models, and the API will not tell you · Unlicensed Thought</title>
+		<link href="../../_app/immutable/assets/0.BkFSFndJ.css" rel="stylesheet">
+		<link href="../../_app/immutable/assets/7.CHqbCehO.css" rel="stylesheet">
+  </head>
+  <body data-sveltekit-preload-data="hover">
+    <div style="display: contents"><!--[--><!--[0--><!--[--><a class="skip" href="#main">Skip to content</a> <header class="top svelte-12qhfyh"><div class="wide bar svelte-12qhfyh"><a class="brand svelte-12qhfyh" href="/" aria-label="Unlicensed Thought, home"><img src="/logo.svg" width="40" height="40" alt="Unlicensed Thought logo" class="logo svelte-byj55g"/><!----> <span class="svelte-12qhfyh">Unlicensed <span class="thought svelte-12qhfyh">Thought</span></span></a> <nav aria-label="Primary" class="svelte-12qhfyh"><!--[--><a href="/start/" class="svelte-12qhfyh">Start here</a><a href="/writing/" aria-current="page" class="svelte-12qhfyh">Writing</a><a href="/portfolio/" class="svelte-12qhfyh">Portfolio</a><a href="/about/" class="svelte-12qhfyh">About</a><!--]--></nav></div></header> <main id="main" class="svelte-12qhfyh"><!--[--><!----> <article class="wrap"><p class="meta"><a href="/writing/">Writing</a></p> <h1>Temperature silently does nothing on reasoning models, and the API will not tell you</h1> <p class="meta"><time datetime="2026-11-15">2026-11-15</time><!--[-1--><!--]--> · 7 min read<!--[0-->· llm, evals, api, rust<!--]--></p> <div class="prose svelte-1k78aqt"><!----><p>On a reasoning model, the temperature slider in your chat app can be dead, and nothing tells you. The request succeeds. The response doesn&#39;t say the setting got ignored. Flawless paperwork, no effect.</p>
+<p>I hit this in a chat app I built. It talks to one built-in model and to any OpenAI-compatible endpoint a user adds, and I wanted to know if &quot;thinking turns temperature off&quot; holds for every model. It doesn&#39;t. So I wrote down what each provider says and made the request builder obey it.</p>
+<p>This post is the matrix, not a measurement of model behaviour. The matrix and its decision function are now a small public library: <a href="https://github.com/unlicensedthought/examples/tree/hee-haw/sampling-params-matrix">sampling-params-matrix</a>.</p>
+<h2>The problem in plain terms</h2>
+<p>When a model is in a thinking mode, one of four things happens to <code>temperature</code>:</p>
+<ul>
+<li><strong>honored</strong>: it still changes the answer. Send it.</li>
+<li><strong>ignored</strong>: the API accepts it and it has no effect. No error.</li>
+<li><strong>rejected</strong>: the API fails the request with a 400.</li>
+<li><strong>no_thinking</strong>: the model has no thinking mode, so temperature is always live.</li>
+</ul>
+<p><code>rejected</code> is the easy case. You get a 400 and you fix it. <code>ignored</code> is the nasty one, because the request succeeds, the answer looks fine, and your slider did nothing at all.</p>
+<p>And it matters past a chat app. Sweep temperature across providers in an eval harness to measure variance, and an <code>ignored</code> model hands you the same distribution at every setting. You&#39;ll be tempted to read that as &quot;this model is stable&quot;. It may only mean the parameter never reached the sampler.</p>
+<h2>What the matrix says</h2>
+<p>I wrote each row from the provider&#39;s own documentation, one provider at a time, with the page URL kept next to the class. This is the table as committed on 2026-11-15:</p>
+<table>
+<thead>
+<tr>
+<th>provider</th>
+<th>class</th>
+<th>what the docs say</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DeepSeek (built-in model, or an own key)</td>
+<td>ignored</td>
+<td>thinking mode &quot;does not support&quot; temperature; setting it &quot;will not trigger an error but will also have no effect&quot;</td>
+</tr>
+<tr>
+<td>OpenAI o-series and gpt-5 family</td>
+<td>rejected</td>
+<td>reasoning models refuse a non-default temperature; other chat models (gpt-4.1, gpt-4o) are no_thinking</td>
+</tr>
+<tr>
+<td>Anthropic, OpenAI-compatible surface</td>
+<td>rejected</td>
+<td>newer Claude models return 400 for some or all values</td>
+</tr>
+<tr>
+<td>Gemini 3.6 and later</td>
+<td>ignored</td>
+<td>custom sampling values &quot;aren&#39;t supported and are ignored if set&quot;</td>
+</tr>
+<tr>
+<td>Gemini 2.5 and Gemini 3 before 3.6</td>
+<td>honored</td>
+<td>no page says thinking changes it</td>
+</tr>
+<tr>
+<td>Groq</td>
+<td>honored</td>
+<td>documented as supported on reasoning models</td>
+</tr>
+<tr>
+<td>Ollama, LM Studio, MLX, Together</td>
+<td>honored</td>
+<td>no doc covers it, so the source is labelled unknown</td>
+</tr>
+<tr>
+<td>OpenRouter</td>
+<td>ignored for models that would 400 upstream, else honored</td>
+<td>the router passes on only the parameters a host supports</td>
+</tr>
+</tbody></table>
+<p>Three rows deserve a second look, so here they are.</p>
+<p><strong>The same model changes class by route.</strong> DeepSeek&#39;s built-in model has a thinking switch I control, and with thinking off, temperature is live, so I send it. With a user&#39;s own DeepSeek key I send no thinking switch, because an unknown field can fail a strict server. The model thinks by default. Temperature&#39;s dead.</p>
+<p><strong>A router turns a loud failure into a quiet one.</strong> Call an OpenAI reasoning model directly and you get a 400. Call it through OpenRouter and the parameter gets dropped before it reaches the host. Same request, and it goes from <code>rejected</code> to <code>ignored</code>.</p>
+<p><strong>Rejection can be wider than &quot;while thinking&quot;.</strong> The Anthropic page I re-read on 2026-11-18 says that from API version <code>2026-10-21</code>, a request with <code>temperature</code>, <code>top_p</code> or <code>top_k</code> at any value returns a 400 on every model. It also lists newer models that return 400 for non-default values whether or not thinking is on. So I don&#39;t send temperature there, ever. Leaving it out can&#39;t cause a 400, and model names don&#39;t reliably say which side of a cutoff a model&#39;s on.</p>
+<h2>What I built</h2>
+<p>The core is one pure function. It takes a model, a target and the thinking setting, and returns a plan:</p>
+<ul>
+<li><code>send</code>: whether temperature goes in the request body</li>
+<li><code>not_applied</code>: <code>ignored_while_thinking</code> or <code>rejected_while_thinking</code> when it was left out</li>
+<li><code>thinking_temperature</code>: the class</li>
+<li><code>source</code>: the documentation URL, or the string <code>unknown, endpoint&#39;s own behaviour</code></li>
+<li><code>requested</code>: the value the user asked for</li>
+</ul>
+<p>The builder obeys <code>send</code>. And every assistant message in the app stores the whole plan next to the answer, so when someone asks why a low temperature gave the same text as a high one, the message answers it: requested 0.7, not applied, class <code>ignored</code>, here&#39;s the page.</p>
+<p>The plan and the request body come from the same function, so they can&#39;t disagree.</p>
+<p>The library is the extracted core, with no dependencies, and a CLI that prints the plan as a line of JSON:</p>
+<pre><code>$ sampling-params-matrix o3 --endpoint https://api.openai.com/v1 --temp 0.7
+{&quot;send&quot;:false,&quot;not_applied&quot;:&quot;rejected_while_thinking&quot;,&quot;thinking_temperature&quot;:&quot;rejected&quot;,&quot;source&quot;:&quot;https://platform.openai.com/docs/guides/reasoning&quot;,&quot;requested&quot;:0.7}
+</code></pre>
+<p>With thinking switched off on the built-in model, the class stays <code>ignored</code>, but the plan sends temperature anyway, because the model isn&#39;t thinking.</p>
+<h2>What I measured</h2>
+<p>Not model behaviour. I made no live API calls for this. What I&#39;ve got is the matrix and the tests that pin it.</p>
+<p>In the original app, the file holding the plan function has 12 tests, and 6 of them concern temperature or effort. The capability table has 5 more, one per class plus a check that every documented row names a source. The extracted library has 11 tests. They cover:</p>
+<ul>
+<li>every class, with negative controls for the model-name matcher. The o-series rule has to catch <code>o1</code>, <code>o3</code> and <code>o4-mini</code> and must not catch <code>gpt-4o</code>, <code>omni-moderation-latest</code>, a bare <code>o</code> or <code>ox-1</code>.</li>
+<li>the Gemini version cutoff, host parsing, and the stored record byte for byte.</li>
+</ul>
+<p><code>scripts/verify.sh</code> builds, runs the tests, runs clippy with warnings as errors, and smoke-tests the CLI. It passes with 4 gates. I also broke the OpenAI row on a scratch copy, and the script failed at the test step. I did that because a gate that can&#39;t fail isn&#39;t telling me anything.</p>
+<h2>Why the app doesn&#39;t try to detect this</h2>
+<p>The app has an endpoint test button, and it calls <code>GET /models</code>, which is free. Why not probe temperature the same way? Because that&#39;d take a paid chat completion on the user&#39;s own key every time, and it would only catch <code>rejected</code>, since a 400 is visible. <code>ignored</code> looks exactly like <code>honored</code> from outside. The request succeeds either way, and one sample can&#39;t show whether temperature changed anything.</p>
+<p>So the table decides. Unknown hosts default to <code>honored</code>, and if a strict server does reject it, the turn fails with that server&#39;s own 400 text. That&#39;s loud, and loud is what I want.</p>
+<h2>What I re-checked, and what I didn&#39;t</h2>
+<p>My notes are dated 2026-11-15. On 2026-11-18 I fetched the cited pages again.</p>
+<p>Re-confirmed from the live pages:</p>
+<ul>
+<li>DeepSeek&#39;s thinking-mode page still says temperature has no effect and raises no error.</li>
+<li>Anthropic&#39;s thinking page still has the <code>2026-10-21</code> rule, and the OpenAI-compatibility page still says values below 1 return 400 on Claude 4.7 and later.</li>
+<li>OpenAI&#39;s deployment checklist still says to remove <code>temperature</code> when reasoning effort is not <code>none</code>.</li>
+<li>Groq&#39;s reasoning page still lists temperature with a default of 0.6, a range of 0 to 2, and 0.5 to 0.7 recommended.</li>
+</ul>
+<p>Not re-confirmed:</p>
+<ul>
+<li>OpenAI&#39;s reasoning guide and its latest-model page. I couldn&#39;t read the relevant text from the fetched pages, so I can&#39;t vouch for them.</li>
+<li>The Gemini troubleshooting page and the Ollama pages, for the same reason.</li>
+<li>OpenRouter&#39;s wording that providers receive &quot;only the parameters they support&quot;. The page loaded, but that sentence wasn&#39;t in it.</li>
+</ul>
+<p>Those rows stand as I wrote them on 2026-11-15, and you should treat them as unconfirmed.</p>
+<p>One row&#39;s already drifting. Google&#39;s Gemini 3 page now says <code>temperature</code>, <code>top_p</code> and <code>top_k</code> are deprecated for Gemini 3.6 Flash and 3.5 Flash-Lite, that the API ignores them, and that future model generations return an error. The matrix says <code>ignored</code> for 3.6 and later. That&#39;s right today. But the same page says it won&#39;t stay right.</p>
+<h2>What it doesn&#39;t do</h2>
+<ul>
+<li>It doesn&#39;t detect anything. It reads a table I wrote by hand.</li>
+<li>It&#39;s a snapshot. The table is dated, and providers change these rules without notice. Re-check it against the pages before you rely on it.</li>
+<li>It covers <code>temperature</code> only, not <code>top_p</code> or <code>top_k</code>.</li>
+<li>Model-name matching is a heuristic. A new model with an unfamiliar name falls through to its host&#39;s default.</li>
+<li>Not all rows are verified, as listed above. The Ollama and LM Studio rows are <code>honored</code> only because no page says otherwise.</li>
+<li>The built-in table has one model.</li>
+<li>The app has internal calls (a query rewriter, a search judge, a title namer) that set their own fixed temperature on the built-in model. That model thinks by default, so those temperatures are ignored too. They don&#39;t use the slider, so they get no record.</li>
+<li>It tells you the setting wasn&#39;t applied. It doesn&#39;t tell you what the model did instead.</li>
+</ul>
+<p>Here&#39;s what I&#39;d carry into any multi-provider eval setup: record what you asked for next to what you sent. If those two can differ, and for reasoning models they can, the gap belongs in the data.</p>
+<p>Mine reads: requested 0.7, not applied, class <code>ignored</code>, with the page URL beside it.</p>
+<!----></div> <!--[-1--><!--]--> <!--[-1--><!--]--></article><!--]--><!----></main> <footer class="foot svelte-12qhfyh"><div class="wide row svelte-12qhfyh"><span class="meta">© 2026 Adam Scheurer</span> <span class="links svelte-12qhfyh"><a href="https://github.com/unlicensedthought" rel="me">GitHub</a> <a href="https://www.linkedin.com/in/adamscheurer/" rel="me">LinkedIn</a> <a href="/rss.xml">RSS</a></span></div></footer> <button type="button" class="to-top svelte-1w1s78c" aria-label="Back to top" title="Back to top" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><!----><!--]--><!--]--> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_1j9tjzz = {
+						base: new URL("../..", location).pathname.slice(0, -1)
+					};
+
+					const element = document.currentScript.parentElement;
+
+					Promise.all([
+						import("../../_app/immutable/entry/start.CrxXOIow.js"),
+						import("../../_app/immutable/entry/app.DJy6xJXP.js")
+					]).then(([kit, app]) => {
+						kit.start(app, element, {
+							node_ids: [0, 7],
+							data: [null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+  </body>
+</html>

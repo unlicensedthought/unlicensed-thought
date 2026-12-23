@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#04080c" />
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+    <link rel="preload" href="../../fonts/karla-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="alternate" type="application/rss+xml" title="Unlicensed Thought" href="../../rss.xml" />
+    <meta http-equiv="content-security-policy" content="default-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; script-src 'self' 'sha256-gm1Ua6H+SzjHYLmXX5SQm3FyqHO3lEUqcqzSBQAS8gk='; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'none'">
+		<link href="../../_app/immutable/entry/start.CrxXOIow.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CA06b3N0.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BoexGTuq.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/-UyI9lYi.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DU0-CSMq.js" rel="modulepreload">
+		<link href="../../_app/immutable/entry/app.DJy6xJXP.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/Bzak7iHL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CxGIQEBY.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CCLWSJsL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BHKrGLme.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/0.fEMoWqC8.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BYdCyQno.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/D2SUzayu.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DkudlMhm.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/7.BsaBQH0D.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BRv-BOW5.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DPkJUn3h.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CpsGCmd0.js" rel="modulepreload">
+		<!--1mw5or0--><meta name="description" content="I rebuilt a small land queue so the commit trunk advances to is, by construction, the commit the checks ran on, and gave it a shadow mode to run before you trust it."/> <link rel="canonical" href="https://unlicensedthought.com/writing/a-merge-queue-that-only-ships-what-it-verified/"/> <meta property="og:title" content="A merge queue that only fast-forwards trunk to a commit it verified"/> <meta property="og:description" content="I rebuilt a small land queue so the commit trunk advances to is, by construction, the commit the checks ran on, and gave it a shadow mode to run before you trust it."/> <meta property="og:url" content="https://unlicensedthought.com/writing/a-merge-queue-that-only-ships-what-it-verified/"/> <meta property="og:type" content="article"/> <meta property="og:site_name" content="Unlicensed Thought"/> <meta property="og:image" content="https://unlicensedthought.com/og.png"/> <meta property="og:image:width" content="1200"/> <meta property="og:image:height" content="630"/> <meta name="twitter:card" content="summary_large_image"/><!----><title>A merge queue that only fast-forwards trunk to a commit it verified · Unlicensed Thought</title>
+		<link href="../../_app/immutable/assets/0.BkFSFndJ.css" rel="stylesheet">
+		<link href="../../_app/immutable/assets/7.CHqbCehO.css" rel="stylesheet">
+  </head>
+  <body data-sveltekit-preload-data="hover">
+    <div style="display: contents"><!--[--><!--[0--><!--[--><a class="skip" href="#main">Skip to content</a> <header class="top svelte-12qhfyh"><div class="wide bar svelte-12qhfyh"><a class="brand svelte-12qhfyh" href="/" aria-label="Unlicensed Thought, home"><img src="/logo.svg" width="40" height="40" alt="Unlicensed Thought logo" class="logo svelte-byj55g"/><!----> <span class="svelte-12qhfyh">Unlicensed <span class="thought svelte-12qhfyh">Thought</span></span></a> <nav aria-label="Primary" class="svelte-12qhfyh"><!--[--><a href="/start/" class="svelte-12qhfyh">Start here</a><a href="/writing/" aria-current="page" class="svelte-12qhfyh">Writing</a><a href="/portfolio/" class="svelte-12qhfyh">Portfolio</a><a href="/about/" class="svelte-12qhfyh">About</a><!--]--></nav></div></header> <main id="main" class="svelte-12qhfyh"><!--[--><!----> <article class="wrap"><p class="meta"><a href="/writing/">Writing</a></p> <h1>A merge queue that only fast-forwards trunk to a commit it verified</h1> <p class="meta"><time datetime="2026-11-09">2026-11-09</time><!--[-1--><!--]--> · 7 min read<!--[0-->· ci-cd, git, merge-queue, releases<!--]--></p> <div class="prose svelte-1k78aqt"><!----><p>Trunk should only ever move to a commit that was checked out and verified, and the move should be a fast-forward. That&#39;s the whole rule, and a merge queue can break it without anyone noticing. They rebase a change, run the checks, and merge &quot;the change&quot;, but what got tested and what lands can differ. Trunk moved while the checks ran. Or the rebase got redone. Or the checks ran on a different tree than the one that got merged. Pick one, and every now and then trunk ends up on a commit nobody verified.</p>
+<p>I run a land queue on a personal CI host that serves a handful of my own repos. It replaced an earlier, more complicated landing service, and I cut it down to a standalone tool, <a href="https://github.com/unlicensedthought/examples/tree/hee-haw/verified-merge-queue">verified-merge-queue</a>. This post is about that cut. It isn&#39;t a benchmark and it isn&#39;t a product pitch. You get one narrow rule, how the code holds to it, and what it doesn&#39;t cover.</p>
+<h2>What it does</h2>
+<p>To ask for a landing, you push a commit to a request ref on the remote, <code>refs/land/&lt;n&gt;</code>. There&#39;s also a <code>refs/land-first/&lt;n&gt;</code> namespace for requests that must jump the line. Every request gets the same steps, one request at a time per repo:</p>
+<ol>
+<li>Fetch trunk and the request head, and rebase the head onto trunk. A conflict rejects the request.</li>
+<li>Squash the rebased tree into one commit whose parent is the trunk tip. This is the candidate. Its message is the subject plus <code>(#n)</code>, the body, and a co-author trailer for each distinct author in the request.</li>
+<li>Check out the candidate and run the verify command in that checkout, passing the trunk tip as <code>--base</code>.</li>
+<li>If verify passes, check that remote trunk is still the tip the candidate was built on, then push the candidate with no force. Then read trunk back from the remote and compare. The read-back is the proof. A zero exit code from <code>git push</code> isn&#39;t.</li>
+<li>If trunk moved at any point, throw the pass away and go back to step 1.</li>
+</ol>
+<p>So the object that gets pushed is the object that got verified. The queue never builds a second commit after the checks. There&#39;s no step for it.</p>
+<h2>The contract with the verifier</h2>
+<p>The verify command is yours. The queue wants three things from it. Exit 0 means pass, exit 1 means fail, anything else means &quot;could not run&quot;. And the last line on stdout must be <code>VERIFY {json}</code>.</p>
+<p>That last rule matters more than it looks. Why? Because a verifier that exits 0 without printing the line is treated as could-not-run, not as a pass. A script that crashes early, or one whose output got swallowed, shouldn&#39;t be able to land your code.</p>
+<p>The three outcomes get handled differently on purpose. A fail rejects the request and removes it from the queue. A could-not-run backs off and retries, because it&#39;s probably the host that&#39;s broken and not the change. In the source the defaults are three attempts, a 60 second base delay that doubles, and a 1800 second verify timeout. On timeout the verifier gets SIGTERM first, so it can flush its logs, and SIGKILL only after 30 more seconds.</p>
+<h2>Order and one-at-a-time</h2>
+<p>First-label requests go ahead of the rest. Within each group it&#39;s oldest first, by the committer date of the request head, with the request number as a tiebreak. The queue polls again before each request, so a first-label request that shows up while another is landing goes next.</p>
+<p>Strictly serial landing costs throughput, and I&#39;ll say so plainly. What it buys is an argument you can hold in your head: when request two is verified, request one is already in trunk, and request two&#39;s candidate is built on top of it. A test checks exactly that. The second verify gets the first landing as its <code>--base</code>.</p>
+<h2>Shadow mode</h2>
+<p>Don&#39;t trust a new gate because it passed its own tests. Run it next to whatever it&#39;s going to replace.</p>
+<p><code>--shadow</code> runs the whole pipeline up to and including verify. Then it records the verdict and stops. It doesn&#39;t push. It doesn&#39;t write results back. It doesn&#39;t delete the request refs. It doesn&#39;t run the after-land hook. Each verdict goes to a JSONL file with the request head, the trunk tip, the candidate, the tree and the verify payload.</p>
+<p>In shadow mode the queue remembers which (request, head, trunk) combinations it has already judged, so it doesn&#39;t re-run the same candidate on every poll. So you leave it running for a while and compare its verdicts with what you&#39;d have done by hand. When they agree for long enough, you turn the flag off.</p>
+<h2>What I changed for the public cut</h2>
+<p>The original is a Go program of about 8,500 lines including tests, and most of that is about the machine it runs on, not about merge queues. It had a GitHub client. It had a host-load admission gate that holds a candidate until the machine has headroom, and per-verify cgroup accounting on Linux. It posted a signed record of every landing to a ledger service, ran per-owner identity and terms checks that call another internal package, and carried a deploy trigger that fans out to other hosts. None of that is the idea. And most of it can&#39;t ship without my setup.</p>
+<p>What stayed is the core: ordering, serial landing, the candidate commit, the verify contract, the fast-forward push with read-back, the retry and give-up path, shadow mode, and the verdict log. The git host sits behind one small <code>Intake</code> interface with six methods. The version I ship implements it with plain refs on the remote, so it works with any git server that lets you push refs. A pull-request-with-labels version would be another implementation of the same interface. The original had one. I didn&#39;t carry it over.</p>
+<p>The identity and terms checks I replaced with nothing. They were policy for my own accounts, and they have no general form.</p>
+<h2>What was measured</h2>
+<p>There are no production numbers in this post, and I&#39;d rather say that than dodge it. I&#39;ve got no throughput, latency or failure-rate figures from the live queue that I can point at in a file, so I&#39;m not quoting any.</p>
+<p>What I can report is test evidence from the cut:</p>
+<ul>
+<li>The original has 106 test functions across 12 test files.</li>
+<li>The cut has 21 tests, run by one script that does dependency download, build, vet, a gofmt check and the tests. It reports six gates, and passes.</li>
+<li>The tests run against a throwaway bare repository. The test binary doubles as the fake verifier, so no test helper is a script. The fake verifier records the <code>HEAD</code> it ran on. One test then asserts that trunk&#39;s new tip equals that recorded commit.</li>
+<li>Other tests cover: a failing verify leaves trunk unchanged; a verifier with no <code>VERIFY</code> line is not a pass; trunk moving mid-verify forces a second verify on the new trunk; a non-fast-forward push is refused, and so is one built on a stale tip; the push argv contains no force; a repo pre-push hook can&#39;t block the queue; shadow mode leaves trunk, request refs and results untouched.</li>
+</ul>
+<p>I also did one mutation check. I removed the branch that rejects a request when verify exits 1, so a failing verify fell through toward the push. Two tests failed: the fail-does-not-move-trunk test and the shadow test. So those tests aren&#39;t decorative. But it&#39;s one mutation, and that&#39;s not a mutation-testing run.</p>
+<h2>What it doesn&#39;t do</h2>
+<ul>
+<li>It doesn&#39;t batch or merge speculatively. One request, one verify, one landing.</li>
+<li>It trusts the verify command. A verifier that exits 0 and prints a valid <code>VERIFY</code> line is a pass, whatever it actually checked.</li>
+<li>The pushed commit is the verified commit, but the queue doesn&#39;t check that the verifier left the working tree clean. A verify step that edits files in the checkout goes undetected.</li>
+<li>It assumes the queue is the only writer to trunk. Anything else that pushes to trunk doesn&#39;t break safety, since the push is refused when the tip moved. But it does cause re-verifies, and after five of them the request is treated as could-not-run.</li>
+<li>Squash only. No merge commits, and no preserved request history.</li>
+<li>No authentication layer. Git credentials come from the environment the daemon runs in.</li>
+<li>The verdict log is append-only by convention. It isn&#39;t signed or protected. The original posted a signed record of every landing to a ledger, and that&#39;s not in the cut.</li>
+<li>No host-load control. If your verifies time out under load, you&#39;ll see could-not-run retries and nothing smarter than a backoff.</li>
+<li>The ref-based intake is the only one included. The tests have exercised it. A team of people hasn&#39;t.</li>
+</ul>
+<p>The queue isn&#39;t clever, and I&#39;m fine with that. Build one commit, verify that commit, push that commit, and check the remote agrees. The receipt is 21 tests, six gates, and one mutation that turned two of them red.</p>
+<!----></div> <!--[-1--><!--]--> <!--[-1--><!--]--></article><!--]--><!----></main> <footer class="foot svelte-12qhfyh"><div class="wide row svelte-12qhfyh"><span class="meta">© 2026 Adam Scheurer</span> <span class="links svelte-12qhfyh"><a href="https://github.com/unlicensedthought" rel="me">GitHub</a> <a href="https://www.linkedin.com/in/adamscheurer/" rel="me">LinkedIn</a> <a href="/rss.xml">RSS</a></span></div></footer> <button type="button" class="to-top svelte-1w1s78c" aria-label="Back to top" title="Back to top" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><!----><!--]--><!--]--> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_1j9tjzz = {
+						base: new URL("../..", location).pathname.slice(0, -1)
+					};
+
+					const element = document.currentScript.parentElement;
+
+					Promise.all([
+						import("../../_app/immutable/entry/start.CrxXOIow.js"),
+						import("../../_app/immutable/entry/app.DJy6xJXP.js")
+					]).then(([kit, app]) => {
+						kit.start(app, element, {
+							node_ids: [0, 7],
+							data: [null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+  </body>
+</html>

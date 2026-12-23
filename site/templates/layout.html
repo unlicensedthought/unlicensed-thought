@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#04080c" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/karla-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="alternate" type="application/rss+xml" title="Unlicensed Thought" href="/rss.xml" />
+    <meta http-equiv="content-security-policy" content="default-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'none'" />
+    {{- if .Error}}
+    <title>{{.Error}} · Unlicensed Thought</title>
+    <meta name="robots" content="noindex" />
+    {{- else}}
+    <meta name="description" content="{{.Description}}" />
+    <link rel="canonical" href="{{.URL}}" />
+    <meta property="og:title" content="{{.OGTitle}}" />
+    <meta property="og:description" content="{{.Description}}" />
+    <meta property="og:url" content="{{.URL}}" />
+    <meta property="og:type" content="{{.Type}}" />
+    <meta property="og:site_name" content="Unlicensed Thought" />
+    <meta property="og:image" content="https://unlicensedthought.com/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>{{.FullTitle}}</title>
+    {{- end}}
+    <link rel="stylesheet" href="/site.css" />
+    {{- with .CSS}}
+    <style>{{.}}</style>
+    {{- end}}
+    <script src="/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <div class="wide bar">
+        <a class="brand" href="/" aria-label="Unlicensed Thought, home">
+          <img src="/logo.svg" width="40" height="40" alt="Unlicensed Thought logo" class="logo" />
+          <span>Unlicensed <span class="thought">Thought</span></span>
+        </a>
+        <nav aria-label="Primary">
+          {{- range .Nav}}
+          <a href="{{.Href}}"{{if .Current}} aria-current="page"{{end}}>{{.Label}}</a>
+          {{- end}}
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+{{template "content" .}}
+    </main>
+    <footer class="foot">
+      <div class="wide row">
+        <span class="meta">© {{.Year}} Adam Scheurer</span>
+        <span class="links">
+          <a href="https://github.com/unlicensedthought" rel="me">GitHub</a>
+          <a href="https://www.linkedin.com/in/adamscheurer/" rel="me">LinkedIn</a>
+          <a href="/rss.xml">RSS</a>
+        </span>
+      </div>
+    </footer>
+    <button type="button" class="to-top" aria-label="Back to top" title="Back to top" tabindex="-1" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    </button>
+  </body>
+</html>

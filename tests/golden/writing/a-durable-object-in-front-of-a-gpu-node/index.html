@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#04080c" />
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+    <link rel="preload" href="../../fonts/karla-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="alternate" type="application/rss+xml" title="Unlicensed Thought" href="../../rss.xml" />
+    <meta http-equiv="content-security-policy" content="default-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; script-src 'self' 'sha256-gm1Ua6H+SzjHYLmXX5SQm3FyqHO3lEUqcqzSBQAS8gk='; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'none'">
+		<link href="../../_app/immutable/entry/start.CrxXOIow.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CA06b3N0.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BoexGTuq.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/-UyI9lYi.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DU0-CSMq.js" rel="modulepreload">
+		<link href="../../_app/immutable/entry/app.DJy6xJXP.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/Bzak7iHL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CxGIQEBY.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CCLWSJsL.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BHKrGLme.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/0.fEMoWqC8.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BYdCyQno.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/D2SUzayu.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DkudlMhm.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/7.BsaBQH0D.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BRv-BOW5.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DPkJUn3h.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CpsGCmd0.js" rel="modulepreload">
+		<!--1mw5or0--><meta name="description" content="How a Cloudflare Worker queues, preempts and recovers jobs for a home GPU box that sleeps, drops its tunnel and restarts whenever it likes."/> <link rel="canonical" href="https://unlicensedthought.com/writing/a-durable-object-in-front-of-a-gpu-node/"/> <meta property="og:title" content="A Durable Object per GPU node, for a home Mac mini"/> <meta property="og:description" content="How a Cloudflare Worker queues, preempts and recovers jobs for a home GPU box that sleeps, drops its tunnel and restarts whenever it likes."/> <meta property="og:url" content="https://unlicensedthought.com/writing/a-durable-object-in-front-of-a-gpu-node/"/> <meta property="og:type" content="article"/> <meta property="og:site_name" content="Unlicensed Thought"/> <meta property="og:image" content="https://unlicensedthought.com/og.png"/> <meta property="og:image:width" content="1200"/> <meta property="og:image:height" content="630"/> <meta name="twitter:card" content="summary_large_image"/><!----><title>A Durable Object per GPU node, for a home Mac mini · Unlicensed Thought</title>
+		<link href="../../_app/immutable/assets/0.BkFSFndJ.css" rel="stylesheet">
+		<link href="../../_app/immutable/assets/7.CHqbCehO.css" rel="stylesheet">
+  </head>
+  <body data-sveltekit-preload-data="hover">
+    <div style="display: contents"><!--[--><!--[0--><!--[--><a class="skip" href="#main">Skip to content</a> <header class="top svelte-12qhfyh"><div class="wide bar svelte-12qhfyh"><a class="brand svelte-12qhfyh" href="/" aria-label="Unlicensed Thought, home"><img src="/logo.svg" width="40" height="40" alt="Unlicensed Thought logo" class="logo svelte-byj55g"/><!----> <span class="svelte-12qhfyh">Unlicensed <span class="thought svelte-12qhfyh">Thought</span></span></a> <nav aria-label="Primary" class="svelte-12qhfyh"><!--[--><a href="/start/" class="svelte-12qhfyh">Start here</a><a href="/writing/" aria-current="page" class="svelte-12qhfyh">Writing</a><a href="/portfolio/" class="svelte-12qhfyh">Portfolio</a><a href="/about/" class="svelte-12qhfyh">About</a><!--]--></nav></div></header> <main id="main" class="svelte-12qhfyh"><!--[--><!----> <article class="wrap"><p class="meta"><a href="/writing/">Writing</a></p> <h1>A Durable Object per GPU node, for a home Mac mini</h1> <p class="meta"><time datetime="2026-10-11">2026-10-11</time><!--[-1--><!--]--> · 7 min read<!--[0-->· cloudflare-workers, durable-objects, job-queues, preemption<!--]--></p> <div class="prose svelte-1k78aqt"><!----><p>A GPU you own is a worker that vanishes. It sleeps, loses its tunnel, restarts, and never tells you first. So can the job system in front of it trust the box? No. It still has to keep its promises.</p>
+<p>I built that system for a personal Workers app. One Durable Object per GPU node does the queueing, the preemption and the offline detection. D1 holds the truth. The node today is a Mac mini. This post&#39;s about the relay, not about what the jobs compute. The jobs are image and video processing and it doesn&#39;t matter which.</p>
+<h2>What&#39;s in the way</h2>
+<p>The hop from Worker to Mac is where it hurts. The Mac sits behind a Cloudflare Tunnel, and the Worker reaches it through a Workers VPC binding. There&#39;s no public hostname and no inbound port. Every call from the Worker can fail because the Mac is asleep, because cloudflared dropped its edge connections, or because it restarted.</p>
+<p>Three promises matter. If the box is down, the job waits. If it finishes while nobody&#39;s watching, the output still lands in storage. And one long job doesn&#39;t hold the GPU all afternoon.</p>
+<h2>One object per node</h2>
+<p>D1 is the source of truth for jobs. The Durable Object (<code>NodeHub</code>) is the dispatcher and relay, and it holds almost nothing that matters. If the object is evicted, the next alarm rebuilds the job state from D1; a few counters live in object storage or memory, and the in-memory ones reset. That&#39;s on purpose.</p>
+<p>The object does five jobs:</p>
+<ul>
+<li><strong>Submit.</strong> It streams the inputs from R2 to the node as one multipart POST. Nothing is buffered.</li>
+<li><strong>Progress.</strong> It keeps a server-sent-events subscription to the node for each dispatched job and fans it out to browsers.</li>
+<li><strong>Finish.</strong> When the node says a job is done, it copies the output into R2, writes an assets row, updates the job, and dispatches the next one at once.</li>
+<li><strong>Recover.</strong> An alarm re-polls every dispatched job. A dropped stream never loses an output, because the poll finds the finished job anyway.</li>
+<li><strong>Offline.</strong> Three failed health checks in a row mark the node offline. Jobs stay queued in D1 and the UI says no GPU node is online.</li>
+</ul>
+<p>The alarm runs every 15 seconds while there&#39;s work or a browser is watching, and every 60 seconds when idle. The health check has a 5 second timeout. So &quot;offline&quot; is three ticks of silence, not a stopwatch. I haven&#39;t measured the wall-clock time.</p>
+<p>The constants, so you can check them:</p>
+<table>
+<thead>
+<tr>
+<th>Thing</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Alarm while busy / idle</td>
+<td>15 s / 60 s</td>
+</tr>
+<tr>
+<td>Failed health checks before offline</td>
+<td>3</td>
+</tr>
+<tr>
+<td>One turn on the GPU</td>
+<td>5 min</td>
+</tr>
+<tr>
+<td>Paused jobs per node</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Cap on one job&#39;s active time</td>
+<td>60 min</td>
+</tr>
+<tr>
+<td>Output copy attempts before failing</td>
+<td>40</td>
+</tr>
+<tr>
+<td>Re-ack an unconfirmed archive for</td>
+<td>7 days</td>
+</tr>
+</tbody></table>
+<h2>Taking turns on a single GPU</h2>
+<p>A plain FIFO is wrong for friends sharing a box: one long job and everybody behind it stares at a spinner.</p>
+<p>So the queue is time-sliced. A job gets a five-minute turn. When the turn&#39;s over and somebody else can run, the hub tells the node to pause the job (the node stops the process) and starts the earliest waiter. That&#39;s either a paused job, oldest pause first, or the head of the FIFO. Paused jobs resume when it&#39;s their turn again.</p>
+<p>Three rules keep it from eating itself.</p>
+<p><strong>Never two active jobs.</strong> If anything might have left the current job running, a failed pause for example, the step ends without starting anything else. A pause the node fails with a 500 starts nothing. There&#39;s a test for that.</p>
+<p><strong>A cap on paused jobs.</strong> At most three paused per node. A comment in the code records why: on the Mac, four stopped processes plus one running left 9% free memory and made the running job 26% slower. That&#39;s one measurement on one machine, and it&#39;s the only reason the number is three.</p>
+<p><strong>A cap on total time.</strong> Any job over 60 minutes of <em>active</em> GPU time is cancelled in D1 with an error that names the cap. Time spent paused doesn&#39;t count. The hub then tells the node to stop it, retrying every tick, and dispatches nothing else until the node confirms. Cancelling in D1 and leaving the process running on the GPU would be a lovely way to run two jobs at once.</p>
+<p>An older node that answers the pause call with 404, 405 or 501 gets plain FIFO for that job, and the hub logs it once at error level. Preemption is a feature the queue can&#39;t assume.</p>
+<h2>At-least-once, without the drama</h2>
+<p>Delivery here means: the output reaches R2 even if everyone stops paying attention. Several small pieces do that.</p>
+<ul>
+<li><strong>Submit is guarded.</strong> After the node accepts a job, the hub writes the node&#39;s job id into D1 only where it&#39;s still null and the job&#39;s still queued. If that update changes nothing, someone cancelled mid-flight, so the hub deletes the node-side job it just created.</li>
+<li><strong>Output copy retries.</strong> If copying the output from the node to R2 fails, the job goes back to &quot;copying output&quot; and the next tick tries again. After 40 failed attempts the job fails, with the reason in its error field.</li>
+<li><strong>The node only prunes what&#39;s safe.</strong> Once the output is in R2 the hub POSTs an &quot;archived&quot; ack to the node. The node prunes only acked jobs. A finished job that never got its ack is kept, and the hub re-sends the ack on every tick for 7 days.</li>
+</ul>
+<p>That&#39;s at-least-once for outputs and acks. Submits are shakier. More on that below.</p>
+<h2>Background work that gives way</h2>
+<p>Each saved face gets a background measurement run, a &quot;battery&quot;, that tries a handful of cheap stages and records which one helps. Nobody&#39;s waiting for it. It must never cost a user a second.</p>
+<p>The rule is simple. The hub dispatches a battery only when the node has no queued or running user job. The node stops a running battery the moment a user job is queued: SIGTERM, then SIGKILL. A preempted battery goes back in the queue and doesn&#39;t count as a failure, and it resumes from cached stage outputs on the next idle tick. A real failure counts. Three counted failures, with no successful run between them, mark the face failed and stop retrying.</p>
+<p>The test I like best queues a user job, runs the alarm twice, and asserts zero battery POSTs while the user&#39;s job holds the node.</p>
+<h2>What went wrong</h2>
+<p>I&#39;ll be flat about it.</p>
+<p><strong>A battery that never ran, for two days.</strong> The node refused the Worker&#39;s request signature on the battery route, and the hub logged it as a warning and retried once a minute. From 11 October to 13 October no face was ever measured. Nothing was shouting. Now a refused signature is an error-level log and a counted attempt, and at three the face is marked failed with the reason showing on the Faces screen. A warning that repeats every minute is a failure that&#39;s learned to be polite.</p>
+<p><strong>The tunnel that dialed IPv6.</strong> The VPC service pointed at <code>localhost</code>. cloudflared resolved that to the IPv6 address, the node listens on IPv4 only, and every origin dial failed. The tunnel log shows 146 refusals in a row. The service now targets the IPv4 literal.</p>
+<p><strong>The Mac went to sleep.</strong> The Mac had its sleep timer at one minute and went offline within a minute of idling. The tunnel now runs under <code>caffeinate</code>.</p>
+<p><strong>A hub that waited for a nudge.</strong> Nothing arms the alarm until something calls the hub&#39;s kick route. That happens when the app loads and the node&#39;s last-seen time is over 90 seconds old, or when a job is submitted. So a node that came back stayed &quot;offline&quot; until a person opened the app. It&#39;s in my troubleshooting notes. It isn&#39;t fixed.</p>
+<h2>What it doesn&#39;t do</h2>
+<p>It doesn&#39;t prove any of this on real hardware under load. The edge test suite runs in workerd with a fake node, and my grep counts 250 <code>it</code> calls across 20 files in <code>edge/test</code>. I didn&#39;t run the suite for this post, so I&#39;m not quoting a pass count. The one hardware number in here is the memory measurement above.</p>
+<p>It has a hole in submit. If the object is evicted after the node accepts a job but before the job id lands in D1, the job still looks queued with no node id, and the next tick submits it again. Reading the code, I don&#39;t see anything that finds the first copy on the node. I haven&#39;t tested that path. At-least-once on submit means, today, possibly twice.</p>
+<p>It doesn&#39;t balance across nodes. The schema and binding names take N nodes, and new jobs go to the first online one. I&#39;ve only ever run one.</p>
+<p>And it&#39;s a friends-sized queue: one global FIFO, polled every two seconds by the browser. Per-job progress uses SSE. The queue deliberately doesn&#39;t, so an open tab can&#39;t pin an object connection.</p>
+<p>If you&#39;re putting a Worker in front of hardware you don&#39;t control, steal the shape. D1 holds the truth. The object only relays and re-polls. Most effects on the node get an ack and a retry, and the one failure that was silently retried now logs at error level and counts toward giving up.</p>
+<!----></div> <!--[-1--><!--]--> <!--[0--><section class="open svelte-1k78aqt" aria-labelledby="open"><h2 id="open" class="svelte-1k78aqt">Still open</h2> <p class="meta">What I said this doesn't do yet and mean to fix or measure. Each one moves to Updates when it's done.</p> <ul class="svelte-1k78aqt"><!--[--><li class="svelte-1k78aqt">Close the submit hole: a job the node accepted just before the object was evicted can be sent again.</li><!--]--></ul></section><!--]--></article><!--]--><!----></main> <footer class="foot svelte-12qhfyh"><div class="wide row svelte-12qhfyh"><span class="meta">© 2026 Adam Scheurer</span> <span class="links svelte-12qhfyh"><a href="https://github.com/unlicensedthought" rel="me">GitHub</a> <a href="https://www.linkedin.com/in/adamscheurer/" rel="me">LinkedIn</a> <a href="/rss.xml">RSS</a></span></div></footer> <button type="button" class="to-top svelte-1w1s78c" aria-label="Back to top" title="Back to top" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><!----><!--]--><!--]--> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_1j9tjzz = {
+						base: new URL("../..", location).pathname.slice(0, -1)
+					};
+
+					const element = document.currentScript.parentElement;
+
+					Promise.all([
+						import("../../_app/immutable/entry/start.CrxXOIow.js"),
+						import("../../_app/immutable/entry/app.DJy6xJXP.js")
+					]).then(([kit, app]) => {
+						kit.start(app, element, {
+							node_ids: [0, 7],
+							data: [null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+  </body>
+</html>
