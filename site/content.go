@@ -259,13 +259,14 @@ func Collect(files map[string]string, includeDrafts bool, on string) ([]Post, er
 	return out, nil
 }
 
-// titleLess approximates String.prototype.localeCompare for titles: case-insensitive first, then by bytes.
+// titleLess approximates String.prototype.localeCompare for titles: case-insensitive first, and between two
+// titles that differ only in case, lowercase first, as ICU orders them.
 func titleLess(a, b string) bool {
 	la, lb := strings.ToLower(a), strings.ToLower(b)
 	if la != lb {
 		return la < lb
 	}
-	return a < b
+	return a > b
 }
 
 // Held lists slugs that exist but are not out yet, so pages that list posts by name can skip them until their day.

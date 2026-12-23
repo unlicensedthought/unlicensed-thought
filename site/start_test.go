@@ -93,3 +93,21 @@ func TestStartListsAScheduledPostOnlyOnItsDay(t *testing.T) {
 		t.Errorf("2099: start lists %d of %d posts (today %d)", count(gs), len(later), len(all))
 	}
 }
+
+func TestStartSkipsAHeldPostAndKeepsTheRestOfItsGroup(t *testing.T) {
+	all, _, _ := liveContent(t, goldenDate)
+	held := map[string]bool{Groups[0].Entries[0].Slug: true}
+	var rest []Post
+	for _, p := range all {
+		if !held[p.Slug] {
+			rest = append(rest, p)
+		}
+	}
+	gs, err := Resolve(rest, held)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if count(gs) != len(rest) || len(gs[0].Entries) != len(Groups[0].Entries)-1 {
+		t.Errorf("start lists %d of %d; first group %d", count(gs), len(rest), len(gs[0].Entries))
+	}
+}

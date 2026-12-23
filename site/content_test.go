@@ -150,13 +150,101 @@ func TestScheduleListsWhatIsQueuedSoonestFirst(t *testing.T) {
 	files := map[string]string{
 		"/w/a.md": post("title: A\nsummary: S\ndate: 2026-11-01\npublish: 2027-01-12"),
 		"/w/b.md": post("title: B\nsummary: S\ndate: 2026-11-02\npublish: 2027-01-05\nupdates:\n  - date: 2027-02-01\n    text: More."),
-		"/w/d.md": post("title: D\nsummary: S\ndate: 2026-11-02\npublish: 2027-03-01\ndraft: true"),
+		"/w/0.md": post("title: D\nsummary: S\ndate: 2026-11-02\npublish: 2027-03-01\ndraft: true"),
+		"/w/e.md": post("title: E\nsummary: S\ndate: 2026-11-02\npublish: 2026-12-01\nupdates:\n  - date: 2026-12-23\n    text: Today."),
+		"/w/f.md": post("title: F\nsummary: S\ndate: 2026-11-02\npublish: 2026-12-23"),
 	}
 	rows, err := Schedule(files, "2026-12-23")
 	if err != nil {
 		t.Fatal(err)
 	}
+	// A draft (first in file order) is skipped, not the end of the list; anything out today or earlier is not queued.
 	if got := strings.Join(rows, "|"); got != "2027-01-05 post b|2027-01-12 post a|2027-02-01 update b" {
 		t.Errorf("schedule %s", got)
+	}
+}
+
+func TestTitleTiesSortLikeLocaleCompare(t *testing.T) {
+	files := map[string]string{
+		"/w/b.md": post("title: beta\nsummary: S\ndate: 2026-11-15"),
+		"/w/a.md": post("title: Alpha\nsummary: S\ndate: 2026-11-15"),
+		"/w/c.md": post("title: Alpha\nsummary: S2\ndate: 2026-11-15"),
+		"/w/d.md": post("title: alpha\nsummary: S\ndate: 2026-11-15"),
+	}
+	// localeCompare: case-insensitive first (Alpha before beta), lowercase before uppercase on a tie.
+	if got := slugs(mustCollect(t, files, false, "2026-12-23")); got != "d,a,c,b" {
+		t.Errorf("order %s", got)
+	}
+}
+
+func TestADraftFirstInFileOrderDoesNotHideTheRest(t *testing.T) {
+	files := map[string]string{
+		"/w/0-wip.md": post("title: Wip\nsummary: S\ndate: 2026-07-01\ndraft: true\npublish: 2027-01-02"),
+		"/w/1-wip.md": post("title: Wip2\nsummary: S\ndate: 2026-07-01\ndraft: true\npublish: 2027-01-03"),
+		"/w/new.md":   post("title: New\nsummary: S\ndate: 2026-06-01"),
+	}
+	// Two drafts scheduled a day apart are not paced: only posts that will go out count.
+	if got := slugs(mustCollect(t, files, false, "2026-12-23")); got != "new" {
+		t.Errorf("got %q", got)
+	}
+}
+
+func TestPacingCountsOnlyWhatIsStillQueued(t *testing.T) {
+	ok := map[string]string{
+		"/w/a.md": post("title: A\nsummary: S\ndate: 2026-11-01\npublish: 2027-01-24"),
+		"/w/b.md": post("title: B\nsummary: S\ndate: 2026-11-01\npublish: 2027-01-10"),
+		"/w/c.md": post("title: C\nsummary: S\ndate: 2026-11-01\npublish: 2027-01-17"),
+		"/w/d.md": post("title: D\nsummary: S\ndate: 2026-11-01\npublish: 2026-12-23"),
+		"/w/e.md": post("title: E\nsummary: S\ndate: 2026-11-01\npublish: 2026-12-25"),
+	}
+	// b, c, a are exactly a week apart once sorted; d goes out today, so only e and b (16 days) are queued with it.
+	if _, err := Collect(ok, false, "2026-12-23"); err != nil {
+		t.Errorf("a week apart and a post out today were refused: %v", err)
+	}
+	if out := mustCollect(t, ok, false, "2026-12-23"); slugs(out) != "d" {
+		t.Errorf("released on its day: got %s", slugs(out))
+	}
+	tight := map[string]string{
+		"/w/a.md": post("title: A\nsummary: S\ndate: 2026-11-01\npublish: 2027-01-16"),
+		"/w/b.md": post("title: B\nsummary: S\ndate: 2026-11-01\npublish: 2027-01-10"),
+	}
+	_, err := Collect(tight, false, "2026-12-23")
+	wantErr(t, err, "6 days apart")
+}
+
+func TestUpdatesSortByDateAndNeedText(t *testing.T) {
+	files := map[string]string{
+		"/w/out.md": post("title: Out\nsummary: S\ndate: 2026-04-01\nupdates:\n  - date: 2026-12-08\n    text: Later.\n  - date: 2026-12-01\n    text: Earlier."),
+	}
+	p := mustCollect(t, files, false, "2026-12-23")[0]
+	if p.Updates[0].Date != "2026-12-01" || p.Updates[1].Date != "2026-12-08" || p.Updated != "2026-12-08" {
+		t.Errorf("updates %+v updated %s", p.Updates, p.Updated)
+	}
+	_, err := ParsePost("/w/x.md", post(okFM+"\nupdates:\n  - date: 2026-12-01"))
+	wantErr(t, err, `updates\[0\] needs date YYYY-MM-DD and text`)
+}
+
+func TestInlineUpdatesKeepParagraphsWhenThereAreSeveral(t *testing.T) {
+	one, _ := renderInline("Added an *idle* timer.")
+	two, _ := renderInline("First.\n\nSecond.")
+	head, _ := renderInline("# Heading")
+	if one != "Added an <em>idle</em> timer." {
+		t.Errorf("one paragraph: %q", one)
+	}
+	if two != "<p>First.</p>\n<p>Second.</p>" {
+		t.Errorf("two paragraphs: %q", two)
+	}
+	if head != "<h1>Heading</h1>" {
+		t.Errorf("heading: %q", head)
+	}
+}
+
+func TestAPostReleasedTodayIsNotHeld(t *testing.T) {
+	files := map[string]string{"/w/a.md": post("title: A\nsummary: S\ndate: 2026-11-01\npublish: 2026-12-23")}
+	if h, _ := Held(files, "2026-12-23"); len(h) != 0 {
+		t.Errorf("held on its own day: %v", h)
+	}
+	if h, _ := Held(files, "2026-12-22"); !h["a"] {
+		t.Errorf("not held the day before: %v", h)
 	}
 }

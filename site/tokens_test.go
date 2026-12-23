@@ -114,3 +114,17 @@ func TestTokenParityComparesOnlyThePickedSubset(t *testing.T) {
 		t.Error("parity missed a changed semantic token")
 	}
 }
+
+func TestTokensSkipDollarKeysAmongTheRoles(t *testing.T) {
+	css, tok := compiledTokens(t)
+	sem, _ := objAt(tok, "semantic", "phosphene")
+	sem.Keys = append([]string{"$description"}, sem.Keys...)
+	sem.Vals["$description"] = "not a role"
+	got, err := CompileTokens(tok)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got != css {
+		t.Errorf("a $ key changed the output:\n%s", firstDiff(css, got))
+	}
+}

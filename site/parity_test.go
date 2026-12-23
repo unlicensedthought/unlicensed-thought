@@ -287,3 +287,47 @@ func TestCheckRefusesABadBuild(t *testing.T) {
 		}
 	}
 }
+
+func TestBuildTakesTheDateFromTheEnvironmentAndChecksWhatItWrote(t *testing.T) {
+	root, _ := filepath.Abs("..")
+	t.Setenv("RELEASE_DATE", goldenDate)
+	out := t.TempDir()
+	if err := Build(Options{Root: root, Out: out, Commit: strings.Repeat("a", 40)}); err != nil {
+		t.Fatalf("no Date: %v", err)
+	}
+	if b, _ := os.ReadFile(filepath.Join(out, "released.txt")); !bytes.Contains(b, []byte("ten-months-as-a-one-person-ai-engineering-org 2026-12-22")) {
+		t.Error("RELEASE_DATE was not used")
+	}
+	t.Setenv("RELEASE_DATE", "23/12/2026")
+	if err := Build(Options{Root: root, Out: t.TempDir()}); err == nil || !strings.Contains(err.Error(), "RELEASE_DATE") {
+		t.Errorf("bad RELEASE_DATE: %v", err)
+	}
+	t.Setenv("RELEASE_DATE", goldenDate)
+	err := Build(Options{Root: root, Out: t.TempDir(), Date: goldenDate, Commit: "not-a-sha"})
+	if err == nil || !strings.Contains(err.Error(), "build.txt is not one 40-char commit sha") {
+		t.Errorf("a bad commit was not refused by the post-build check: %v", err)
+	}
+}
+
+func TestCheckRefusesHeldPostsInFeedsAndAMissingBuild(t *testing.T) {
+	root, _ := filepath.Abs("..")
+	built := buildForTest(t, root)
+	files, _ := ReadPosts(root)
+	files["/src/content/writing/zz-held.md"] = post("title: Held\nsummary: S\ndate: 2026-12-01\npublish: 2099-01-01")
+	for _, feed := range []string{"rss.xml", "sitemap.xml", "released.txt"} {
+		p := filepath.Join(built, feed)
+		b, _ := os.ReadFile(p)
+		os.WriteFile(p, append(b, []byte("zz-held")...), 0o644)
+	}
+	os.Remove(filepath.Join(built, "logo.svg"))
+	os.WriteFile(filepath.Join(built, "favicon.svg"), []byte(`<svg viewBox="0 0 10 20"></svg>`), 0o644)
+	err := Check(built, files, goldenDate)
+	for _, want := range []string{"zz-held is in rss.xml", "zz-held is in sitemap.xml", "zz-held is in released.txt", "missing logo.svg", "favicon.svg is not 1:1"} {
+		if err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("check missed %q: %v", want, err)
+		}
+	}
+	if err := Check(filepath.Join(t.TempDir(), "nothing-here"), files, goldenDate); err == nil {
+		t.Error("check passed a build directory that does not exist")
+	}
+}
